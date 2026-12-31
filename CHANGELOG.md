@@ -7,6 +7,8 @@ git tag `v<version>`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-31
+
 ### Added
 - English localization: the app follows the system language or the per-app language (Polish and English, selectable in
   Settings → Apps → Party Queue → App language on Android 13+), and the guest page follows the guest browser's language.
@@ -172,7 +174,8 @@ First public version.
   pause itself; the app's own pause button still works. The bridge also acts only on the page's main `<video>`
   element instead of any spare one.
 
-[Unreleased]: https://github.com/party-queue/party-queue/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/party-queue/party-queue/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/party-queue/party-queue/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/party-queue/party-queue/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/party-queue/party-queue/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/party-queue/party-queue/compare/v0.2.0...v0.2.1
