@@ -7,6 +7,10 @@ git tag `v<version>`.
 
 ## [Unreleased]
 
+### Fixed
+- The invite tab no longer shows the total number of saved guests next to the online count
+  ("Goście online: 1 z 11" read like an 11-guest limit — there is none). It shows just how many guests are online.
+
 ## [0.4.0] - 2026-12-31
 
 ### Added

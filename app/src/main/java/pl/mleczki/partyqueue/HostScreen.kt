@@ -1070,7 +1070,7 @@ private fun InviteTab(state: State<Snapshot>, party: PartyController, port: Int,
                         Box(Modifier.size(9.dp).clip(CircleShape).background(if (guests.any { it.id in online }) Brand.Lime else MaterialTheme.colorScheme.outline))
                         Spacer(Modifier.width(7.dp))
                         Text(
-                            stringResource(R.string.invite_online_status, guests.count { it.id in online }, guests.size) +
+                            stringResource(R.string.invite_online_status, guests.count { it.id in online }) +
                                 if (!joinOpen) stringResource(R.string.invite_join_blocked) else "",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Bold,

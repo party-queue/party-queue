@@ -52,7 +52,7 @@
 
     <string name="invite_no_network">No local network. Connect to Wi-Fi or turn on the hotspot.</string>
     <string name="invite_same_wifi">Guests must be on the same Wi-Fi network.</string>
-    <string name="invite_online_status">Guests online: %1$d of %2$d</string>
+    <string name="invite_online_status">Guests online: %1$d</string>
     <string name="invite_join_blocked"> · new guests blocked</string>
     <string name="share_link">Share link</string>
     <string name="share_text">Join the party and add your song: %1$s</string>

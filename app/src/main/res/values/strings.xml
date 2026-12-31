@@ -53,7 +53,7 @@
 
     <string name="invite_no_network">Brak sieci lokalnej. Połącz się z Wi-Fi albo włącz hotspot.</string>
     <string name="invite_same_wifi">Goście muszą być w tej samej sieci Wi-Fi.</string>
-    <string name="invite_online_status">Goście online: %1$d z %2$d</string>
+    <string name="invite_online_status">Goście online: %1$d</string>
     <string name="invite_join_blocked"> · nowi goście zablokowani</string>
     <string name="share_link">Udostępnij link</string>
     <string name="share_text">Dołącz do imprezy i dodaj swoją piosenkę: %1$s</string>
