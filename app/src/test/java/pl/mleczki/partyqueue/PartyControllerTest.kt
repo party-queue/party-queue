@@ -44,6 +44,13 @@ class PartyControllerTest {
     }
 
     @Test
+    fun `the number of guests is not capped`() = runTest {
+        val r = rig()
+        repeat(25) { r.party.join("Guest $it") }
+        assertEquals(25, r.state().guests.size)
+    }
+
+    @Test
     fun `names are trimmed, limited and must not be blank`() = runTest {
         val r = rig()
         assertEquals("A B", r.party.join("  A    B  ").name)

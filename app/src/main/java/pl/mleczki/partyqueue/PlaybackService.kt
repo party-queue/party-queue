@@ -34,7 +34,7 @@ class PlaybackService : Service() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Party Queue", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL, getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW)
         )
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),
@@ -42,8 +42,8 @@ class PlaybackService : Service() {
         )
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_party)
-            .setContentTitle("Party Queue")
-            .setContentText("Odtwarzanie działa w tle")
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(getString(R.string.notif_playing_background))
             .setContentIntent(open)
             .setOngoing(true)
             .build()
@@ -54,8 +54,8 @@ class PlaybackService : Service() {
                 app.party.state.map { it.current?.title }.distinctUntilChanged().collect { title ->
                     val n = Notification.Builder(this@PlaybackService, CHANNEL)
                         .setSmallIcon(R.drawable.ic_stat_party)
-                        .setContentTitle(title ?: "Party Queue")
-                        .setContentText(if (title != null) "Odtwarzanie działa w tle" else "Kolejka czeka na utwory")
+                        .setContentTitle(title ?: getString(R.string.app_name))
+                        .setContentText(if (title != null) getString(R.string.notif_playing_background) else getString(R.string.notif_queue_waiting))
                         .setContentIntent(open)
                         .setOngoing(true)
                         .build()

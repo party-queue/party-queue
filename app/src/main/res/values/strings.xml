@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Polish is the source language (default values); English lives in values-en. -->
+<resources>
+    <string name="app_name">Party Queue</string>
+    <string name="tagline">kolejka na każdą imprezę</string>
+    <string name="ok">OK</string>
+    <string name="error_generic">Błąd</string>
+
+    <string name="cd_change_theme">Zmień motyw</string>
+    <string name="tab_queue">Kolejka</string>
+    <string name="tab_proposals">Propozycje</string>
+    <string name="tab_invite">Zaproś</string>
+    <string name="tab_youtube">YouTube</string>
+
+    <string name="now_playing_nothing">Nic nie gra</string>
+    <string name="subtitle_set_playlist">Ustaw playlistę w karcie YouTube</string>
+    <string name="subtitle_queued">W kolejce: %1$d · naciśnij play, aby zacząć</string>
+    <string name="loading">Ładowanie…</string>
+    <string name="ad">Reklama</string>
+    <string name="added_by_format">od: %1$s</string>
+    <string name="cd_previous_track">Poprzedni utwór</string>
+    <string name="cd_play">Odtwórz</string>
+    <string name="cd_pause">Wstrzymaj</string>
+    <string name="cd_next_track">Następny utwór</string>
+    <string name="cd_show_preview">Pokaż podgląd filmu</string>
+    <string name="cd_expand_preview">Powiększ podgląd filmu</string>
+    <string name="cd_hide_preview">Ukryj podgląd filmu</string>
+    <string name="cd_mute">Wycisz</string>
+    <string name="cd_unmute">Wyłącz wyciszenie</string>
+    <string name="battery_banner">Żeby muzyka grała po wygaszeniu ekranu, pozwól aplikacji działać w tle.</string>
+    <string name="battery_allow">Pozwól</string>
+
+    <string name="swipe_play_now">Graj teraz</string>
+    <string name="swipe_remove">Usuń z kolejki</string>
+    <string name="queue_empty_title">Kolejka jest pusta</string>
+    <string name="queue_empty_text">Wyszukaj piosenkę albo otwórz kartę YouTube i ustaw playlistę jako aktualną. Goście też mogą proponować utwory.</string>
+    <string name="queue_count">W kolejce: %1$d</string>
+    <string name="queue_gesture_hint">Prawo: gra teraz · lewo: usuwa\nDotknij: następny · przytrzymaj: przesuwa</string>
+    <string name="repeat">Powtarzaj</string>
+    <string name="clear">Wyczyść</string>
+    <string name="next_badge">NASTĘPNA</string>
+    <string name="added_by_name_format">dodał(a) %1$s</string>
+    <string name="toast_top_of_queue">Na górze kolejki: %1$s</string>
+    <string name="clear_queue_title">Wyczyścić kolejkę?</string>
+    <string name="clear_queue_text">Usunie wszystkie utwory z kolejki (%1$d). Utwór, który teraz gra, dokończy się.</string>
+    <string name="cancel">Anuluj</string>
+
+    <string name="proposals_empty_title">Brak propozycji</string>
+    <string name="proposals_empty_text">Gdy ktoś z gości zaproponuje utwór, pojawi się tutaj do zatwierdzenia.</string>
+    <string name="cd_reject_proposal">Odrzuć propozycję: %1$s</string>
+    <string name="cd_approve_next">Zatwierdź jako następny: %1$s</string>
+    <string name="cd_approve_end">Zatwierdź na koniec kolejki: %1$s</string>
+
+    <string name="invite_no_network">Brak sieci lokalnej. Połącz się z Wi-Fi albo włącz hotspot.</string>
+    <string name="invite_same_wifi">Goście muszą być w tej samej sieci Wi-Fi.</string>
+    <string name="invite_online_status">Goście online: %1$d z %2$d</string>
+    <string name="invite_join_blocked"> · nowi goście zablokowani</string>
+    <string name="share_link">Udostępnij link</string>
+    <string name="share_text">Dołącz do imprezy i dodaj swoją piosenkę: %1$s</string>
+    <string name="invite_guests_chooser">Zaproś gości</string>
+    <string name="link_copied">Skopiowano link</string>
+    <string name="copy">Kopiuj</string>
+    <string name="accept_new_guests">Przyjmuj nowych gości</string>
+    <string name="join_open_subtitle">Każdy, kto otworzy stronę, może dołączyć.</string>
+    <string name="join_closed_subtitle">Nowi goście nie wejdą; obecni zostają.</string>
+    <string name="keep_screen_on">Nie wygaszaj ekranu</string>
+    <string name="keep_screen_on_subtitle">Zużywa dużo baterii; muzyka gra też przy zgaszonym ekranie.</string>
+    <string name="guests_title">Goście (%1$d)</string>
+    <string name="no_guests_yet">Nikt jeszcze nie dołączył.</string>
+    <string name="role_cohost">współhost</string>
+    <string name="role_requesting_host">prosi o uprawnienia</string>
+    <string name="role_guest">gość</string>
+    <string name="approve">Zatwierdź</string>
+    <string name="reject">Odrzuć</string>
+    <string name="grant_host">Nadaj uprawnienia hosta</string>
+    <string name="revoke_host">Odbierz host</string>
+    <string name="remove">Usuń</string>
+
+    <string name="find_playlist_or_video">Znajdź playlistę lub film</string>
+    <string name="chip_mix">Mix</string>
+    <string name="chip_playlist">Playlista</string>
+    <string name="chip_video">Film</string>
+    <string name="shuffle">Losowa kolejność</string>
+    <string name="set_as_current_playlist">Ustaw jako aktualną playlistę</string>
+    <string name="mix_note">Mix: trafią do kolejki utwory widoczne teraz w mixie (zwykle ok. 25).</string>
+    <string name="as_next">Jako następna</string>
+    <string name="at_queue_end">Na koniec kolejki</string>
+    <string name="plays_next">Zagra jako następna</string>
+    <string name="added_to_end">Dodano na koniec kolejki</string>
+    <string name="current_playlist_status">Aktualna playlista: „%1$s”. W kolejce: %2$d.</string>
+    <string name="error_open_mix_video">Otwórz dowolny film z tego miksu, a potem ustaw go jako playlistę</string>
+    <string name="yt_search_hint">Szukaj albo wklej link do YouTube</string>
+    <string name="sign_in">Zaloguj się</string>
+
+    <string name="search_add_song_cd">Dodaj piosenkę — otwórz wyszukiwarkę</string>
+    <string name="add_song">Dodaj piosenkę</string>
+    <string name="no_results">Nic nie znaleziono</string>
+    <string name="error_search_failed">Nie udało się wyszukać</string>
+    <string name="toast_plays_next_title">Zagra jako następna: %1$s</string>
+    <string name="toast_at_queue_end_title">Na końcu kolejki: %1$s</string>
+    <string name="cd_close_search">Zamknij wyszukiwanie</string>
+    <string name="search_hint">Tytuł, wykonawca albo link</string>
+    <string name="cd_search">Szukaj</string>
+    <string name="cd_clear_query">Wyczyść zapytanie</string>
+    <string name="searching">Szukam…</string>
+    <string name="result_added_next">✓ jako następna</string>
+    <string name="result_added_end">✓ na końcu</string>
+    <string name="cd_play_next_title">Zagraj jako następny: %1$s</string>
+    <string name="cd_add_to_end_title">Dodaj na koniec kolejki: %1$s</string>
+    <string name="legend_next">jako następna</string>
+    <string name="legend_end">na koniec kolejki</string>
+
+    <string name="err_join_closed">Dołączanie jest zamknięte</string>
+    <string name="err_enter_name">Podaj imię</string>
+    <string name="err_propose_limit">Masz już %1$d propozycji czekających na akceptację</string>
+    <string name="err_propose_duplicate">Już to zaproponowałeś(-aś)</string>
+    <string name="err_playlist_parse">Nie udało się odczytać playlisty ze strony</string>
+    <string name="err_playlist_no_songs">Na tej stronie nie ma żadnych utworów do zaimportowania</string>
+    <string name="err_volume">Nie można zmienić głośności</string>
+    <string name="notice_skipped_load">Pominięto: nie udało się odtworzyć „%1$s”</string>
+    <string name="notice_skipped_error">Pominięto: błąd odtwarzania „%1$s”</string>
+    <string name="err_not_a_playlist">To nie wygląda na playlistę YouTube</string>
+    <string name="err_playlist_empty">Playlista jest pusta, prywatna albo niedostępna</string>
+    <string name="err_mix_needs_login">Ten mix nie jest dostępny bez logowania</string>
+    <string name="err_video_not_found">Nie znaleziono filmu</string>
+    <string name="err_unexpected_youtube">Nieoczekiwana odpowiedź YouTube</string>
+    <string name="default_playlist_title">Playlista</string>
+    <string name="mix_title_format">Mix: %1$s</string>
+    <string name="err_login_again">Zaloguj się ponownie</string>
+    <string name="err_host_required">Wymagane uprawnienia hosta</string>
+    <string name="err_bad_data">Błędne dane</string>
+    <string name="err_server">Błąd serwera</string>
+    <string name="err_not_youtube_video">To nie wygląda na film z YouTube</string>
+    <string name="err_unknown_action">Nieznana akcja</string>
+    <string name="err_unknown_command">Nieznana komenda</string>
+
+    <string name="diag_no_network">Brak połączenia z internetem. Sprawdź Wi-Fi albo dane komórkowe.</string>
+    <string name="diag_no_internet">Sieć, z którą połączony jest telefon, nie ma dostępu do internetu.</string>
+    <string name="diag_data_saver">Oszczędzanie danych blokuje transfer w tle. Wyłącz je dla Party Queue (Ustawienia → Połączenia → Wykorzystanie danych).</string>
+    <string name="diag_doze">Android wstrzymał sieć w trybie uśpienia. Pozwól aplikacji działać w tle (przycisk u góry ekranu).</string>
+    <string name="diag_youtube_failed">Nie udało się wczytać YouTube (%1$s). Sprawdź, czy telefon ma dostęp do youtube.com.</string>
+    <string name="diag_battery_saver">Tryb oszczędzania baterii może spowalniać ładowanie. Poczekaj chwilę albo go wyłącz.</string>
+    <string name="diag_slow_load">Ładowanie trwa dłużej niż zwykle. YouTube czasem opóźnia start filmu; poczekaj chwilę.</string>
+
+    <string name="notif_playing_background">Odtwarzanie działa w tle</string>
+    <string name="notif_queue_waiting">Kolejka czeka na utwory</string>
+    <string name="idle_hint">Wczytaj playlistę albo dodaj utwór.</string>
+</resources>

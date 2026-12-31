@@ -85,7 +85,8 @@ class PartyApp : Application() {
         }.getOrDefault(ThemeMode.AUTO)
         _keepAwake.value = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("keepAwake", false)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        party = PartyController(getSharedPreferences("party", MODE_PRIVATE), YouTubeClient(), scope)
+        val text: (Int, Array<out Any>) -> String = { id, a -> getString(id, *a) }
+        party = PartyController(getSharedPreferences("party", MODE_PRIVATE), YouTubeClient(text), scope, text)
         player = PlayerBridge(this, runtime).also {
             it.party = party
             party.player = it

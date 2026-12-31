@@ -14,19 +14,19 @@ class NetworkDiagnosis(private val context: Context) {
         val caps = cm.getNetworkCapabilities(cm.activeNetwork)
         return when {
             caps == null ->
-                "Brak połączenia z internetem. Sprawdź Wi-Fi albo dane komórkowe."
+                context.getString(R.string.diag_no_network)
             !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) ->
-                "Sieć, z którą połączony jest telefon, nie ma dostępu do internetu."
+                context.getString(R.string.diag_no_internet)
             cm.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED ->
-                "Oszczędzanie danych blokuje transfer w tle. Wyłącz je dla Party Queue (Ustawienia → Połączenia → Wykorzystanie danych)."
+                context.getString(R.string.diag_data_saver)
             pm.isDeviceIdleMode && !pm.isIgnoringBatteryOptimizations(context.packageName) ->
-                "Android wstrzymał sieć w trybie uśpienia. Pozwól aplikacji działać w tle (przycisk u góry ekranu)."
+                context.getString(R.string.diag_doze)
             loadError != null ->
-                "Nie udało się wczytać YouTube ($loadError). Sprawdź, czy telefon ma dostęp do youtube.com."
+                context.getString(R.string.diag_youtube_failed, loadError)
             pm.isPowerSaveMode ->
-                "Tryb oszczędzania baterii może spowalniać ładowanie. Poczekaj chwilę albo go wyłącz."
+                context.getString(R.string.diag_battery_saver)
             else ->
-                "Ładowanie trwa dłużej niż zwykle. YouTube czasem opóźnia start filmu; poczekaj chwilę."
+                context.getString(R.string.diag_slow_load)
         }
     }
 }

@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,6 +66,7 @@ import kotlinx.coroutines.launch
 /** The button at the top of the queue that opens the search. */
 @Composable
 fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val pillCd = stringResource(R.string.search_add_song_cd)
     Row(
         modifier
             .fillMaxWidth()
@@ -73,13 +75,13 @@ fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .border(1.5.dp, Brand.horizontal(), RoundedCornerShape(50))
             .clickable(onClick = onClick)
-            .semantics(mergeDescendants = true) { contentDescription = "Dodaj piosenkę — otwórz wyszukiwarkę" }
+            .semantics(mergeDescendants = true) { contentDescription = pillCd }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PlusGlyph(MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(10.dp))
-        Text("Dodaj piosenkę", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.add_song), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -90,6 +92,12 @@ fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun SearchDialog(party: PartyController, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
+    val noResultsMsg = stringResource(R.string.no_results)
+    val playsNextTitleMsg = stringResource(R.string.toast_plays_next_title)
+    val atEndTitleMsg = stringResource(R.string.toast_at_queue_end_title)
+    val closeSearchCd = stringResource(R.string.cd_close_search)
+    val searchCd = stringResource(R.string.cd_search)
+    val clearQueryCd = stringResource(R.string.cd_clear_query)
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -110,9 +118,9 @@ fun SearchDialog(party: PartyController, onDismiss: () -> Unit) {
             try {
                 val id = YouTubeClient.parseVideoId(q)
                 results = if (id != null) listOf(party.yt.meta(id)) else party.yt.search(q)
-                if (results.isEmpty()) message = "Nic nie znaleziono"
+                if (results.isEmpty()) message = noResultsMsg
             } catch (e: Exception) {
-                message = e.message ?: "Nie udało się wyszukać"
+                message = userMessage(ctx, e)
             }
             busy = false
         }
@@ -122,7 +130,7 @@ fun SearchDialog(party: PartyController, onDismiss: () -> Unit) {
         party.enqueue(m, "Host", Source.HOST, playNext = next, atEnd = !next)
         added.removeAll { it.first == m.videoId }
         added += m.videoId to (if (next) "next" else "end")
-        Toast.makeText(ctx, if (next) "Zagra jako następna: ${m.title}" else "Na końcu kolejki: ${m.title}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, if (next) playsNextTitleMsg.format(m.title) else atEndTitleMsg.format(m.title), Toast.LENGTH_SHORT).show()
     }
 
     LaunchedEffect(Unit) { focus.requestFocus() }
@@ -132,7 +140,7 @@ fun SearchDialog(party: PartyController, onDismiss: () -> Unit) {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onDismiss).semantics { contentDescription = "Zamknij wyszukiwanie" },
+                        Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onDismiss).semantics { contentDescription = closeSearchCd },
                         contentAlignment = Alignment.Center,
                     ) { CloseGlyph(MaterialTheme.colorScheme.onBackground) }
                     OutlinedTextField(
@@ -140,10 +148,10 @@ fun SearchDialog(party: PartyController, onDismiss: () -> Unit) {
                         onValueChange = { query = it },
                         singleLine = true,
                         textStyle = MaterialTheme.typography.bodyMedium,
-                        placeholder = { Text("Tytuł, wykonawca albo link", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium) },
+                        placeholder = { Text(stringResource(R.string.search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium) },
                         leadingIcon = {
                             val canSearch = !busy && query.isNotBlank()
-                            IconButton(onClick = { search() }, enabled = canSearch, modifier = Modifier.semantics { contentDescription = "Szukaj" }) {
+                            IconButton(onClick = { search() }, enabled = canSearch, modifier = Modifier.semantics { contentDescription = searchCd }) {
                                 if (busy) {
                                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                                 } else {
@@ -153,7 +161,7 @@ fun SearchDialog(party: PartyController, onDismiss: () -> Unit) {
                         },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = { query = "" }, modifier = Modifier.semantics { contentDescription = "Wyczyść zapytanie" }) {
+                                IconButton(onClick = { query = "" }, modifier = Modifier.semantics { contentDescription = clearQueryCd }) {
                                     CloseGlyph(MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
@@ -165,7 +173,7 @@ fun SearchDialog(party: PartyController, onDismiss: () -> Unit) {
                     )
                 }
                 PlaceLegend()
-                if (busy) Text("Szukam…", Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.primary)
+                if (busy) Text(stringResource(R.string.searching), Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.primary)
                 message?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error) }
                 LazyColumn(
                     Modifier.weight(1f).fillMaxWidth(),
@@ -186,15 +194,15 @@ fun SearchDialog(party: PartyController, onDismiss: () -> Unit) {
                                 Column(Modifier.weight(1f)) {
                                     Text(m.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
                                     Text(
-                                        listOfNotNull(m.channel.ifBlank { null }, m.duration, when (done) { "next" -> "✓ jako następna"; "end" -> "✓ na końcu"; else -> null }).joinToString(" · "),
+                                        listOfNotNull(m.channel.ifBlank { null }, m.duration, when (done) { "next" -> stringResource(R.string.result_added_next); "end" -> stringResource(R.string.result_added_end); else -> null }).joinToString(" · "),
                                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = if (done != null) Brand.Violet.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontWeight = if (done != null) FontWeight.Bold else null,
                                     )
                                 }
-                                PlaceButton(toEnd = false, chosen = done == "next", description = "Zagraj jako następny: ${m.title}") { add(m, next = true) }
-                                PlaceButton(toEnd = true, chosen = done == "end", description = "Dodaj na koniec kolejki: ${m.title}") { add(m, next = false) }
+                                PlaceButton(toEnd = false, chosen = done == "next", description = stringResource(R.string.cd_play_next_title, m.title)) { add(m, next = true) }
+                                PlaceButton(toEnd = true, chosen = done == "end", description = stringResource(R.string.cd_add_to_end_title, m.title)) { add(m, next = false) }
                             }
                         }
                     }
@@ -209,9 +217,9 @@ fun SearchDialog(party: PartyController, onDismiss: () -> Unit) {
 fun PlaceLegend(modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
         QueuePlaceGlyph(MaterialTheme.colorScheme.primary, toEnd = false)
-        Text("jako następna", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.legend_next), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         QueuePlaceGlyph(MaterialTheme.colorScheme.primary, toEnd = true)
-        Text("na koniec kolejki", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.legend_end), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

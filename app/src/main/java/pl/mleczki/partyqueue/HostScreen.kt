@@ -136,6 +136,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -300,7 +301,7 @@ fun HostApp(app: PartyApp, themeMode: ThemeMode, initialTab: Int = 0, initialPre
             val tabsArea: @Composable ColumnScope.() -> Unit = {
                 AnimatedVisibility(chrome, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                     PartyTabs(
-                        labels = listOf("Kolejka", "Propozycje", "Zaproś", "YouTube"),
+                        labels = listOf(stringResource(R.string.tab_queue), stringResource(R.string.tab_proposals), stringResource(R.string.tab_invite), stringResource(R.string.tab_youtube)),
                         badges = listOf(0, proposalCount, requestCount, 0),
                         selected = tab,
                         onSelect = { tab = it },
@@ -350,7 +351,7 @@ fun HostApp(app: PartyApp, themeMode: ThemeMode, initialTab: Int = 0, initialPre
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(last, Modifier.weight(1f), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
-                                TextButton(onClick = { party.dismissNotice() }) { Text("OK") }
+                                TextButton(onClick = { party.dismissNotice() }) { Text(stringResource(R.string.ok)) }
                             }
                         }
                     }
@@ -384,6 +385,7 @@ fun HostApp(app: PartyApp, themeMode: ThemeMode, initialTab: Int = 0, initialPre
 
 @Composable
 private fun PartyHeader(mode: ThemeMode, playing: Boolean, shown: Boolean, onReveal: () -> Unit, onToggleTheme: () -> Unit) {
+    val reduceMotion = rememberReduceMotion()
     Column(
         Modifier
             .fillMaxWidth()
@@ -396,15 +398,15 @@ private fun PartyHeader(mode: ThemeMode, playing: Boolean, shown: Boolean, onRev
                 Modifier.padding(start = 14.dp, end = 8.dp, top = 2.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BrandMark(size = 34.dp, bars = Brush.verticalGradient(listOf(Color.White, Color(0xFFFFE3F3))), spark = Brand.Lime)
+                BrandMark(size = 34.dp, bars = Brush.verticalGradient(listOf(Color.White, Color(0xFFFFE3F3))), spark = Brand.Lime, animated = true, reduceMotion = reduceMotion)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Party Queue", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, letterSpacing = (-0.3).sp)
-                    Text("kolejka na każdą imprezę", color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp)
+                    Text(stringResource(R.string.tagline), color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp)
                 }
                 EqualizerBars(playing, size = 22.dp, brush = Brush.verticalGradient(listOf(Color.White, Color(0xFFFFE3F3))))
                 Spacer(Modifier.width(6.dp))
-                RoundButton(onClick = onToggleTheme, size = 40.dp, description = "Zmień motyw") {
+                RoundButton(onClick = onToggleTheme, size = 40.dp, description = stringResource(R.string.cd_change_theme)) {
                     when (mode) {
                         ThemeMode.AUTO -> AutoGlyph(Color.White)
                         ThemeMode.LIGHT -> SunGlyph(Color.White)
@@ -427,6 +429,7 @@ private fun PartyHeader(mode: ThemeMode, playing: Boolean, shown: Boolean, onRev
 
 @Composable
 private fun PartyTabs(labels: List<String>, badges: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
+    val ytLabel = stringResource(R.string.tab_youtube)
     BoxWithConstraints(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow)) {
         val tabWidth = maxWidth / labels.size
         val indicatorX by animateDpAsState(tabWidth * selected + tabWidth * 0.18f, spring(stiffness = 500f), label = "tabx")
@@ -443,7 +446,7 @@ private fun PartyTabs(labels: List<String>, badges: List<Int>, selected: Int, on
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (label == "YouTube") {
+                        if (label == ytLabel) {
                             // The word is long for an equal-width tab row; the mark reads faster and stays named for accessibility (see semantics above).
                             YouTubeGlyph(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, size = 20.dp)
                         } else {
@@ -484,6 +487,7 @@ private fun PartyTabs(labels: List<String>, badges: List<Int>, selected: Int, on
 private fun NowPlaying(state: State<Snapshot>, party: PartyController, preview: Preview, setPreview: (Preview) -> Unit) {
     val s = state.value
     val cur = s.current
+    val reduceMotion = rememberReduceMotion()
     val playing = s.player.status == "playing"
     val fraction by animateFloatAsState(
         if (s.player.durMs > 0) (s.player.posMs.toFloat() / s.player.durMs).coerceIn(0f, 1f) else 0f,
@@ -502,7 +506,7 @@ private fun NowPlaying(state: State<Snapshot>, party: PartyController, preview: 
                     if (cur != null) {
                         AsyncImage(cur.thumb(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     } else {
-                        BrandMark(size = 34.dp, bars = Brush.verticalGradient(listOf(Color.White, Color(0xFFFFE3F3))), spark = Brand.Lime)
+                        BrandMark(size = 34.dp, bars = Brush.verticalGradient(listOf(Color.White, Color(0xFFFFE3F3))), spark = Brand.Lime, animated = true, reduceMotion = reduceMotion)
                     }
                     if (cur != null) {
                         Box(Modifier.align(Alignment.BottomStart).padding(5.dp).background(Color.Black.copy(alpha = 0.35f), RoundedCornerShape(6.dp)).padding(4.dp)) {
@@ -513,21 +517,21 @@ private fun NowPlaying(state: State<Snapshot>, party: PartyController, preview: 
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        cur?.title ?: "Nic nie gra",
+                        cur?.title ?: stringResource(R.string.now_playing_nothing),
                         color = Color.White,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 16.sp,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Clip,
-                        modifier = Modifier.basicMarquee(iterations = if (rememberReduceMotion()) 0 else Int.MAX_VALUE, initialDelayMillis = 4_000, repeatDelayMillis = 2_000, spacing = MarqueeSpacing(40.dp), velocity = 28.dp),
+                        modifier = Modifier.basicMarquee(iterations = if (reduceMotion) 0 else Int.MAX_VALUE, initialDelayMillis = 4_000, repeatDelayMillis = 2_000, spacing = MarqueeSpacing(40.dp), velocity = 28.dp),
                     )
                     Text(
                         when {
-                            cur == null -> if (s.queue.isEmpty()) "Ustaw playlistę w karcie YouTube" else "W kolejce: ${s.queue.size} · naciśnij play, aby zacząć"
-                            s.player.status == "loading" -> "Ładowanie…"
-                            s.player.status == "ad" -> "Reklama"
-                            else -> cur.addedBy.let { if (cur.source == Source.PLAYLIST) cur.channel else "od: $it" }.ifBlank { "Party Queue" }
+                            cur == null -> if (s.queue.isEmpty()) stringResource(R.string.subtitle_set_playlist) else stringResource(R.string.subtitle_queued, s.queue.size)
+                            s.player.status == "loading" -> stringResource(R.string.loading)
+                            s.player.status == "ad" -> stringResource(R.string.ad)
+                            else -> cur.addedBy.let { if (cur.source == Source.PLAYLIST) cur.channel else stringResource(R.string.added_by_format, it) }.ifBlank { "Party Queue" }
                         },
                         color = Color.White.copy(alpha = 0.8f),
                         fontSize = 12.sp,
@@ -548,19 +552,19 @@ private fun NowPlaying(state: State<Snapshot>, party: PartyController, preview: 
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                RoundButton(onClick = { party.previous() }, size = 42.dp, enabled = cur != null, description = "Poprzedni utwór") { SkipGlyph(Color.White, previous = true) }
+                RoundButton(onClick = { party.previous() }, size = 42.dp, enabled = cur != null, description = stringResource(R.string.cd_previous_track)) { SkipGlyph(Color.White, previous = true) }
                 Spacer(Modifier.width(10.dp))
                 RoundButton(
                     onClick = { party.togglePlay() },
                     size = 54.dp,
                     background = Brush.linearGradient(listOf(Color.White, Color(0xFFFFE3F3))),
-                    description = if (playing) "Wstrzymaj" else "Odtwórz",
+                    description = stringResource(if (playing) R.string.cd_pause else R.string.cd_play),
                 ) { if (playing) PauseGlyph(Brand.Violet, 26.dp) else PlayGlyph(Brand.Violet, 26.dp) }
                 Spacer(Modifier.width(10.dp))
-                RoundButton(onClick = { party.skip() }, size = 42.dp, enabled = cur != null, description = "Następny utwór") { SkipGlyph(Color.White, previous = false) }
+                RoundButton(onClick = { party.skip() }, size = 42.dp, enabled = cur != null, description = stringResource(R.string.cd_next_track)) { SkipGlyph(Color.White, previous = false) }
                 Spacer(Modifier.weight(1f))
                 // One button, three states: no preview (crossed-out screen), small preview, full screen.
-                RoundButton(onClick = { setPreview(preview.next()) }, size = 42.dp, description = when (preview) { Preview.Hidden -> "Pokaż podgląd filmu"; Preview.Normal -> "Powiększ podgląd filmu"; Preview.Full -> "Ukryj podgląd filmu" }) { ScreenGlyph(Color.White, preview) }
+                RoundButton(onClick = { setPreview(preview.next()) }, size = 42.dp, description = stringResource(when (preview) { Preview.Hidden -> R.string.cd_show_preview; Preview.Normal -> R.string.cd_expand_preview; Preview.Full -> R.string.cd_hide_preview })) { ScreenGlyph(Color.White, preview) }
             }
             Spacer(Modifier.height(2.dp))
             VolumeControl()
@@ -595,7 +599,7 @@ private fun VolumeControl() {
         RoundButton(
             onClick = { if (level > 0) { beforeMute = level; set(0) } else set(beforeMute.coerceAtLeast(1)) },
             size = 34.dp,
-            description = if (level > 0) "Wycisz" else "Wyłącz wyciszenie",
+            description = stringResource(if (level > 0) R.string.cd_mute else R.string.cd_unmute),
         ) { VolumeGlyph(Color.White, level.toFloat() / max) }
         Slider(
             value = level.toFloat(),
@@ -627,7 +631,7 @@ private fun BatteryBanner() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "Żeby muzyka grała po wygaszeniu ekranu, pozwól aplikacji działać w tle.",
+                stringResource(R.string.battery_banner),
                 Modifier.weight(1f),
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                 style = MaterialTheme.typography.bodySmall,
@@ -639,7 +643,7 @@ private fun BatteryBanner() {
                         android.net.Uri.parse("package:${ctx.packageName}"),
                     )
                 )
-            }) { Text("Pozwól") }
+            }) { Text(stringResource(R.string.battery_allow)) }
         }
     }
 }
@@ -746,7 +750,7 @@ private fun SwipeRow(
             ) {
                 Icon(
                     if (playing) Icons.Filled.PlayArrow else Icons.Filled.Delete,
-                    contentDescription = if (playing) "Graj teraz" else "Usuń z kolejki",
+                    contentDescription = stringResource(if (playing) R.string.swipe_play_now else R.string.swipe_remove),
                     tint = Color.White,
                     modifier = Modifier.size(30.dp).scale(0.8f + 0.4f * progress).alpha(0.45f + 0.55f * progress),
                 )
@@ -808,6 +812,7 @@ private fun QueueTab(state: State<Snapshot>, party: PartyController, onSearch: (
     val queue by remember { derivedStateOf { state.value.queue } }
     val repeat by remember { derivedStateOf { state.value.repeat } }
     val ctx = LocalContext.current
+    val topOfQueueMsg = stringResource(R.string.toast_top_of_queue)
     var confirmClear by remember { mutableStateOf(false) }
     var lastTouch by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var hint by remember { mutableIntStateOf(0) }
@@ -861,8 +866,8 @@ private fun QueueTab(state: State<Snapshot>, party: PartyController, onSearch: (
         Column(Modifier.fillMaxSize()) {
             SearchPill(onSearch)
             EmptyState(
-                title = "Kolejka jest pusta",
-                text = "Wyszukaj piosenkę albo otwórz kartę YouTube i ustaw playlistę jako aktualną. Goście też mogą proponować utwory.",
+                title = stringResource(R.string.queue_empty_title),
+                text = stringResource(R.string.queue_empty_text),
             )
         }
         return
@@ -880,23 +885,23 @@ private fun QueueTab(state: State<Snapshot>, party: PartyController, onSearch: (
         SearchPill(onSearch)
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("W kolejce: ${queue.size}", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.queue_count, queue.size), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "Prawo: gra teraz · lewo: usuwa\nDotknij: następny · przytrzymaj: przesuwa",
+                    stringResource(R.string.queue_gesture_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Powtarzaj", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.repeat), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Switch(repeat, { party.setRepeat(it) }, Modifier.scale(0.7f))
                 }
                 TextButton(
                     onClick = { confirmClear = true },
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Wyczyść", fontSize = 13.sp) }
+                ) { Text(stringResource(R.string.clear), fontSize = 13.sp) }
             }
         }
         LazyColumn(
@@ -907,10 +912,10 @@ private fun QueueTab(state: State<Snapshot>, party: PartyController, onSearch: (
         ) {
             itemsIndexed(queue, key = { _, t -> t.uid }) { index, t ->
                 val sub = listOfNotNull(
-                    if (index == 0) "NASTĘPNA" else null,
+                    if (index == 0) stringResource(R.string.next_badge) else null,
                     t.channel.ifBlank { null },
                     t.duration,
-                    if (t.source == Source.PLAYLIST) null else "dodał(a) ${t.addedBy}",
+                    if (t.source == Source.PLAYLIST) null else stringResource(R.string.added_by_name_format, t.addedBy),
                 ).joinToString(" · ")
                 val dragged = draggedUid == t.uid
                 SwipeRow(
@@ -932,7 +937,7 @@ private fun QueueTab(state: State<Snapshot>, party: PartyController, onSearch: (
                                 if (index > 0) {
                                     party.moveToFront(t.uid)
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    toast(ctx, "Na górze kolejki: ${t.title}")
+                                    toast(ctx, topOfQueueMsg.format(t.title))
                                 }
                             },
                             onDragStart = {
@@ -953,10 +958,10 @@ private fun QueueTab(state: State<Snapshot>, party: PartyController, onSearch: (
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("Wyczyścić kolejkę?") },
-            text = { Text("Usunie wszystkie utwory z kolejki (${queue.size}). Utwór, który teraz gra, dokończy się.") },
-            confirmButton = { TextButton(onClick = { party.clearQueue(); confirmClear = false }) { Text("Wyczyść") } },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Anuluj") } },
+            title = { Text(stringResource(R.string.clear_queue_title)) },
+            text = { Text(stringResource(R.string.clear_queue_text, queue.size)) },
+            confirmButton = { TextButton(onClick = { party.clearQueue(); confirmClear = false }) { Text(stringResource(R.string.clear)) } },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
@@ -964,7 +969,7 @@ private fun QueueTab(state: State<Snapshot>, party: PartyController, onSearch: (
 @Composable
 private fun EmptyState(title: String, text: String) {
     Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        BrandMark(size = 72.dp)
+        BrandMark(size = 72.dp, animated = true, reduceMotion = rememberReduceMotion())
         Spacer(Modifier.height(14.dp))
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
@@ -976,7 +981,7 @@ private fun EmptyState(title: String, text: String) {
 private fun ProposalsTab(state: State<Snapshot>, party: PartyController) {
     val proposals by remember { derivedStateOf { state.value.proposals } }
     if (proposals.isEmpty()) {
-        EmptyState("Brak propozycji", "Gdy ktoś z gości zaproponuje utwór, pojawi się tutaj do zatwierdzenia.")
+        EmptyState(stringResource(R.string.proposals_empty_title), stringResource(R.string.proposals_empty_text))
         return
     }
     Column(Modifier.fillMaxSize()) {
@@ -988,11 +993,12 @@ private fun ProposalsTab(state: State<Snapshot>, party: PartyController) {
         ) {
             itemsIndexed(proposals, key = { _, p -> p.id }) { _, p ->
                 TrackCard(p.meta.title, "${p.byName} · ${p.meta.channel}", p.meta.videoId, Modifier.animateItem()) {
-                    Box(Modifier.size(40.dp).clip(CircleShape).semantics { contentDescription = "Odrzuć propozycję: ${p.meta.title}" }.clickable { party.reject(p.id) }, contentAlignment = Alignment.Center) {
+                    val rejectCd = stringResource(R.string.cd_reject_proposal, p.meta.title)
+                    Box(Modifier.size(40.dp).clip(CircleShape).semantics { contentDescription = rejectCd }.clickable { party.reject(p.id) }, contentAlignment = Alignment.Center) {
                         CloseGlyph(MaterialTheme.colorScheme.error, 20.dp)
                     }
-                    PlaceButton(toEnd = false, chosen = false, description = "Zatwierdź jako następny: ${p.meta.title}") { party.approve(p.id, next = true) }
-                    PlaceButton(toEnd = true, chosen = false, description = "Zatwierdź na koniec kolejki: ${p.meta.title}") { party.approve(p.id, next = false) }
+                    PlaceButton(toEnd = false, chosen = false, description = stringResource(R.string.cd_approve_next, p.meta.title)) { party.approve(p.id, next = true) }
+                    PlaceButton(toEnd = true, chosen = false, description = stringResource(R.string.cd_approve_end, p.meta.title)) { party.approve(p.id, next = false) }
                 }
             }
         }
@@ -1019,6 +1025,9 @@ private fun InviteTab(state: State<Snapshot>, party: PartyController, port: Int,
     val guests by remember { derivedStateOf { state.value.guests } }
     val online by remember { derivedStateOf { state.value.online } }
     val ctx = LocalContext.current
+    val shareMsg = stringResource(R.string.share_text)
+    val inviteChooserTitle = stringResource(R.string.invite_guests_chooser)
+    val linkCopiedMsg = stringResource(R.string.link_copied)
     var addresses by remember { mutableStateOf(LocalNet.addresses()) }
     var selected by remember { mutableIntStateOf(0) }
     val ip = addresses.getOrNull(selected)
@@ -1032,7 +1041,7 @@ private fun InviteTab(state: State<Snapshot>, party: PartyController, port: Int,
         item {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (url == null) {
-                    Text("Brak sieci lokalnej. Połącz się z Wi-Fi albo włącz hotspot.", textAlign = TextAlign.Center, modifier = Modifier.padding(16.dp))
+                    Text(stringResource(R.string.invite_no_network), textAlign = TextAlign.Center, modifier = Modifier.padding(16.dp))
                 } else {
                     // The frame's gradient slowly flows around the code.
                     val transition = rememberInfiniteTransition(label = "qr")
@@ -1051,7 +1060,7 @@ private fun InviteTab(state: State<Snapshot>, party: PartyController, port: Int,
                     Spacer(Modifier.height(10.dp))
                     Text(url, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                     Text(
-                        "Goście muszą być w tej samej sieci Wi-Fi.",
+                        stringResource(R.string.invite_same_wifi),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -1061,10 +1070,8 @@ private fun InviteTab(state: State<Snapshot>, party: PartyController, port: Int,
                         Box(Modifier.size(9.dp).clip(CircleShape).background(if (guests.any { it.id in online }) Brand.Lime else MaterialTheme.colorScheme.outline))
                         Spacer(Modifier.width(7.dp))
                         Text(
-                            buildString {
-                                append("Goście online: ${guests.count { it.id in online }} z ${guests.size}")
-                                if (!joinOpen) append(" · nowi goście zablokowani")
-                            },
+                            stringResource(R.string.invite_online_status, guests.count { it.id in online }, guests.size) +
+                                if (!joinOpen) stringResource(R.string.invite_join_blocked) else "",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Bold,
                             color = if (joinOpen) MaterialTheme.colorScheme.onSurface else Brand.Pink,
@@ -1094,17 +1101,17 @@ private fun InviteTab(state: State<Snapshot>, party: PartyController, port: Int,
         if (url != null) {
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-                    GradientButton("Udostępnij link", {
+                    GradientButton(stringResource(R.string.share_link), {
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, "Dołącz do imprezy i dodaj swoją piosenkę: $url")
+                            putExtra(Intent.EXTRA_TEXT, shareMsg.format(url))
                         }
-                        ctx.startActivity(Intent.createChooser(send, "Zaproś gości"))
+                        ctx.startActivity(Intent.createChooser(send, inviteChooserTitle))
                     })
                     OutlinedButton(onClick = {
                         ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Party Queue", url))
-                        toast(ctx, "Skopiowano link")
-                    }) { Text("Kopiuj") }
+                        toast(ctx, linkCopiedMsg)
+                    }) { Text(stringResource(R.string.copy)) }
                 }
             }
         }
@@ -1112,9 +1119,9 @@ private fun InviteTab(state: State<Snapshot>, party: PartyController, port: Int,
             Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Przyjmuj nowych gości", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.accept_new_guests), style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            if (joinOpen) "Każdy, kto otworzy stronę, może dołączyć." else "Nowi goście nie wejdą; obecni zostają.",
+                            stringResource(if (joinOpen) R.string.join_open_subtitle else R.string.join_closed_subtitle),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -1126,9 +1133,9 @@ private fun InviteTab(state: State<Snapshot>, party: PartyController, port: Int,
             Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Nie wygaszaj ekranu", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.keep_screen_on), style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "Zużywa dużo baterii; muzyka gra też przy zgaszonym ekranie.",
+                            stringResource(R.string.keep_screen_on_subtitle),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -1136,8 +1143,8 @@ private fun InviteTab(state: State<Snapshot>, party: PartyController, port: Int,
                 }
             }
         }
-        item { SectionTitle("Goście (${guests.size})") }
-        if (guests.isEmpty()) item { Text("Nikt jeszcze nie dołączył.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        item { SectionTitle(stringResource(R.string.guests_title, guests.size)) }
+        if (guests.isEmpty()) item { Text(stringResource(R.string.no_guests_yet), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         itemsIndexed(guests, key = { _, g -> g.id }) { _, g ->
             Surface(Modifier.animateItem(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
                 Column(Modifier.padding(14.dp)) {
@@ -1148,9 +1155,9 @@ private fun InviteTab(state: State<Snapshot>, party: PartyController, port: Int,
                         Spacer(Modifier.weight(1f))
                         Text(
                             when {
-                                g.role == Role.HOST -> "współhost"
-                                g.hostRequested -> "prosi o uprawnienia"
-                                else -> "gość"
+                                g.role == Role.HOST -> stringResource(R.string.role_cohost)
+                                g.hostRequested -> stringResource(R.string.role_requesting_host)
+                                else -> stringResource(R.string.role_guest)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = if (g.hostRequested) Brand.Pink else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1158,13 +1165,13 @@ private fun InviteTab(state: State<Snapshot>, party: PartyController, port: Int,
                     }
                     Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (g.hostRequested) {
-                            GradientButton("Zatwierdź", { party.approveHost(g.id) })
-                            OutlinedButton(onClick = { party.rejectHost(g.id) }) { Text("Odrzuć") }
+                            GradientButton(stringResource(R.string.approve), { party.approveHost(g.id) })
+                            OutlinedButton(onClick = { party.rejectHost(g.id) }) { Text(stringResource(R.string.reject)) }
                         }
                         // The host can promote anyone straight away; the guest's page switches to host mode by itself.
-                        if (g.role == Role.GUEST && !g.hostRequested) OutlinedButton(onClick = { party.approveHost(g.id) }) { Text("Nadaj uprawnienia hosta") }
-                        if (g.role == Role.HOST) OutlinedButton(onClick = { party.demote(g.id) }) { Text("Odbierz host") }
-                        TextButton(onClick = { party.kick(g.id) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Usuń") }
+                        if (g.role == Role.GUEST && !g.hostRequested) OutlinedButton(onClick = { party.approveHost(g.id) }) { Text(stringResource(R.string.grant_host)) }
+                        if (g.role == Role.HOST) OutlinedButton(onClick = { party.demote(g.id) }) { Text(stringResource(R.string.revoke_host)) }
+                        TextButton(onClick = { party.kick(g.id) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.remove)) }
                     }
                 }
             }
@@ -1181,6 +1188,9 @@ private fun InviteTab(state: State<Snapshot>, party: PartyController, port: Int,
 private fun BrowseTab(app: PartyApp, party: PartyController, chromeShown: Boolean, onScroll: (dy: Int, y: Int) -> Unit) {
     val bridge = app.player
     val ctx = LocalContext.current
+    val currentPlaylistMsg = stringResource(R.string.current_playlist_status)
+    val playsNextMsg = stringResource(R.string.plays_next)
+    val addedToEndMsg = stringResource(R.string.added_to_end)
     val url by bridge.browseUrl.collectAsStateWithLifecycle()
     val signedIn by bridge.signedIn.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -1211,7 +1221,7 @@ private fun BrowseTab(app: PartyApp, party: PartyController, chromeShown: Boolea
                 Toast.makeText(ctx, done, Toast.LENGTH_LONG).show()
                 panelOpen = false
             } catch (e: Exception) {
-                message = e.message ?: "Błąd"
+                message = userMessage(ctx, e)
             }
             busy = false
         }
@@ -1221,7 +1231,7 @@ private fun BrowseTab(app: PartyApp, party: PartyController, chromeShown: Boolea
         if (isMix) {
             // A Mix exists only on a watch page: read its songs from the video that is showing.
             val fromVideo = YouTubeClient.parseVideoId(url).takeIf { "/watch" in url }
-                ?: throw PartyException("Otwórz dowolny film z tego miksu, a potem ustaw go jako playlistę")
+                ?: throw PartyException(R.string.error_open_mix_video)
             try {
                 party.loadWatchPlaylist(fromVideo, id, shuffle)
             } catch (e: Exception) {
@@ -1237,7 +1247,7 @@ private fun BrowseTab(app: PartyApp, party: PartyController, chromeShown: Boolea
                 party.importPlaylistData(page, bridge.scrapePlaylist(page), shuffle)
             }
         }
-        "Aktualna playlista: „${party.state.value.playlistTitle}”. W kolejce: ${party.state.value.queue.size}."
+        currentPlaylistMsg.format(party.state.value.playlistTitle, party.state.value.queue.size)
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -1271,7 +1281,7 @@ private fun BrowseTab(app: PartyApp, party: PartyController, chromeShown: Boolea
                     modifier = Modifier.padding(end = 10.dp),
                 ) {
                     Text(
-                        "Znajdź playlistę lub film",
+                        stringResource(R.string.find_playlist_or_video),
                         Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                         color = MaterialTheme.colorScheme.inverseOnSurface,
                         style = MaterialTheme.typography.bodySmall,
@@ -1306,7 +1316,7 @@ private fun BrowseTab(app: PartyApp, party: PartyController, chromeShown: Boolea
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            if (listId != null) (if (isMix) "Mix" else "Playlista") else "Film",
+                            if (listId != null) (if (isMix) stringResource(R.string.chip_mix) else stringResource(R.string.chip_playlist)) else stringResource(R.string.chip_video),
                             Modifier.weight(1f),
                             style = MaterialTheme.typography.titleSmall,
                         )
@@ -1317,23 +1327,23 @@ private fun BrowseTab(app: PartyApp, party: PartyController, chromeShown: Boolea
                     if (listId != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Switch(shuffle, { shuffle = it }, Modifier.scale(0.85f))
-                            Text("Losowa kolejność", style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(R.string.shuffle), style = MaterialTheme.typography.bodyMedium)
                         }
-                        GradientButton("Ustaw jako aktualną playlistę", { setPlaylist(listId) }, Modifier.fillMaxWidth(), enabled = !busy)
+                        GradientButton(stringResource(R.string.set_as_current_playlist), { setPlaylist(listId) }, Modifier.fillMaxWidth(), enabled = !busy)
                         if (isMix) {
                             Text(
-                                "Mix: trafią do kolejki utwory widoczne teraz w mixie (zwykle ok. 25).",
+                                stringResource(R.string.mix_note),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     } else if (videoId != null) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            PlaceAction("Jako następna", toEnd = false, enabled = !busy, modifier = Modifier.weight(1f)) {
-                                work { party.enqueue(party.yt.meta(videoId), "Host", Source.HOST, playNext = true); "Zagra jako następna" }
+                            PlaceAction(stringResource(R.string.as_next), toEnd = false, enabled = !busy, modifier = Modifier.weight(1f)) {
+                                work { party.enqueue(party.yt.meta(videoId), "Host", Source.HOST, playNext = true); playsNextMsg }
                             }
-                            PlaceAction("Na koniec kolejki", toEnd = true, enabled = !busy, modifier = Modifier.weight(1f)) {
-                                work { party.enqueue(party.yt.meta(videoId), "Host", Source.HOST, atEnd = true); "Dodano na koniec kolejki" }
+                            PlaceAction(stringResource(R.string.at_queue_end), toEnd = true, enabled = !busy, modifier = Modifier.weight(1f)) {
+                                work { party.enqueue(party.yt.meta(videoId), "Host", Source.HOST, atEnd = true); addedToEndMsg }
                             }
                         }
                     }
@@ -1381,7 +1391,7 @@ private fun AddressBar(url: String, signedIn: Boolean, onGo: (String) -> Unit, o
             value = text,
             onValueChange = { text = it },
             singleLine = true,
-            placeholder = { Text("Szukaj albo wklej link do YouTube", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            placeholder = { Text(stringResource(R.string.yt_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go, keyboardType = KeyboardType.Uri),
             keyboardActions = KeyboardActions(onGo = { focusManager.clearFocus(); onGo(text) }),
             textStyle = MaterialTheme.typography.bodyMedium,
@@ -1393,7 +1403,7 @@ private fun AddressBar(url: String, signedIn: Boolean, onGo: (String) -> Unit, o
             leadingIcon = { SearchGlyph(MaterialTheme.colorScheme.onSurfaceVariant, 20.dp) },
         )
         if (!signedIn) {
-            TextButton(onClick = onLogin, contentPadding = PaddingValues(horizontal = 8.dp)) { Text("Zaloguj się", fontSize = 13.sp) }
+            TextButton(onClick = onLogin, contentPadding = PaddingValues(horizontal = 8.dp)) { Text(stringResource(R.string.sign_in), fontSize = 13.sp) }
         }
     }
 }

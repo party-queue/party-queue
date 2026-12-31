@@ -65,6 +65,15 @@
   .playing .eq i { animation:eq 0.9s ease-in-out infinite alternate; }
   .eq i:nth-child(2) { animation-delay:-.3s; } .eq i:nth-child(3) { animation-delay:-.6s; }
   @keyframes eq { from { height:20%; } to { height:100%; } }
+  /* The logo: two bars at 112 BPM (8 beats ≈ first 15% of the 28 s cycle — the opening moment, then rarely again).
+     Each beat kicks the bars with a decaying pulse, weighted per bar (1.00/.35/.80/.35 etc.); the spark blinks on each downbeat. */
+  .mark rect.mb { transform-box:fill-box; transform-origin:50% 100%; animation-duration:28s; animation-timing-function:ease-in-out; animation-iteration-count:infinite; }
+  .mark .b1 { animation-name:markB1; } .mark .b2 { animation-name:markB2; } .mark .b3 { animation-name:markB3; }
+  .mark .spark { fill:var(--lime); transform-box:fill-box; transform-origin:center; animation:markSpark 28s ease-in-out infinite; }
+  @keyframes markB1 { 0%{transform:scaleY(1.28)} 1%{transform:scaleY(.97)} 2%{transform:scaleY(1.1)} 3%{transform:scaleY(.99)} 4%{transform:scaleY(1.22)} 5%{transform:scaleY(.98)} 6%{transform:scaleY(1.1)} 7%{transform:scaleY(.99)} 8%{transform:scaleY(1.28)} 9%{transform:scaleY(.97)} 10%{transform:scaleY(1.1)} 11%{transform:scaleY(.99)} 12%{transform:scaleY(1.22)} 13%{transform:scaleY(.98)} 14%{transform:scaleY(1.1)} 15%{transform:scaleY(.99)} 16%,100%{transform:scaleY(1)} }
+  @keyframes markB2 { 0%{transform:scaleY(1.13)} 1%{transform:scaleY(.99)} 2%{transform:scaleY(1.28)} 3%{transform:scaleY(.97)} 4%{transform:scaleY(1.11)} 5%{transform:scaleY(.99)} 6%{transform:scaleY(1.25)} 7%{transform:scaleY(.97)} 8%{transform:scaleY(1.13)} 9%{transform:scaleY(.99)} 10%{transform:scaleY(1.28)} 11%{transform:scaleY(.97)} 12%{transform:scaleY(1.11)} 13%{transform:scaleY(.99)} 14%{transform:scaleY(1.25)} 15%{transform:scaleY(.97)} 16%,100%{transform:scaleY(1)} }
+  @keyframes markB3 { 0%{transform:scaleY(1.2)} 1%{transform:scaleY(.98)} 2%{transform:scaleY(1.15)} 3%{transform:scaleY(.98)} 4%{transform:scaleY(1.21)} 5%{transform:scaleY(.98)} 6%{transform:scaleY(1.15)} 7%{transform:scaleY(.98)} 8%{transform:scaleY(1.2)} 9%{transform:scaleY(.98)} 10%{transform:scaleY(1.15)} 11%{transform:scaleY(.98)} 12%{transform:scaleY(1.21)} 13%{transform:scaleY(.98)} 14%{transform:scaleY(1.15)} 15%{transform:scaleY(.98)} 16%,100%{transform:scaleY(1)} }
+  @keyframes markSpark { 0%{opacity:.25;transform:scale(.72)} 2%{opacity:1;transform:scale(1.12)} 4%{opacity:1;transform:scale(1)} 8%{opacity:.3;transform:scale(.78)} 10%{opacity:1;transform:scale(1.1)} 12%{opacity:1;transform:scale(1)} 16%,100%{opacity:1;transform:scale(1)} }
   .prog { margin-top:12px; display:flex; align-items:center; gap:8px; font-size:12px; font-variant-numeric:tabular-nums; }
   .track { flex:1; height:6px; border-radius:99px; background:#ffffff40; overflow:hidden; position:relative; }
   .track.seek { cursor:pointer; height:8px; } .track.seek:hover { height:10px; }
@@ -150,8 +159,8 @@
 <div id="offline" hidden>Brak połączenia z hostem – próbuję ponownie…</div>
 <header>
   <div class="bar">
-    <div class="logo" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px"><rect x="3" y="11" width="3.4" height="9" rx="1.7"/><rect x="10.3" y="4" width="3.4" height="16" rx="1.7"/><rect x="17.6" y="8" width="3.4" height="12" rx="1.7"/></svg></div>
-    <div><div class="brand">Party Queue</div><div class="tag">kolejka na każdą imprezę</div></div>
+    <div class="logo" aria-hidden="true"><svg class="i mark" viewBox="0 0 24 24" style="width:22px;height:22px"><rect class="mb b1" x="3" y="11" width="3.4" height="9" rx="1.7"/><rect class="mb b2" x="10.3" y="4" width="3.4" height="16" rx="1.7"/><rect class="mb b3" x="17.6" y="8" width="3.4" height="12" rx="1.7"/><path class="spark" d="M19.5 1.6 L20.2 3.5 L22.1 4.2 L20.2 4.9 L19.5 6.8 L18.8 4.9 L16.9 4.2 L18.8 3.5 Z"/></svg></div>
+    <div><div class="brand">Party Queue</div><div class="tag" id="tagline">kolejka na każdą imprezę</div></div>
     <div class="sp"></div>
     <span id="role" class="pill" hidden></span>
     <button class="iconbtn" id="helpBtn" title="Skróty klawiaturowe (?)" aria-label="Skróty klawiaturowe" hidden></button>
@@ -161,9 +170,9 @@
 
 <div id="join" hidden>
   <div class="join">
-    <div class="logo2"><svg class="i" viewBox="0 0 24 24" style="width:46px;height:46px"><rect x="3" y="11" width="3.4" height="9" rx="1.7"/><rect x="10.3" y="4" width="3.4" height="16" rx="1.7"/><rect x="17.6" y="8" width="3.4" height="12" rx="1.7"/></svg></div>
-    <h1>Dołącz do imprezy</h1>
-    <p class="muted">Podaj imię, żeby inni wiedzieli, kto proponuje utwory.</p>
+    <div class="logo2"><svg class="i mark" viewBox="0 0 24 24" style="width:46px;height:46px"><rect class="mb b1" x="3" y="11" width="3.4" height="9" rx="1.7"/><rect class="mb b2" x="10.3" y="4" width="3.4" height="16" rx="1.7"/><rect class="mb b3" x="17.6" y="8" width="3.4" height="12" rx="1.7"/><path class="spark" d="M19.5 1.6 L20.2 3.5 L22.1 4.2 L20.2 4.9 L19.5 6.8 L18.8 4.9 L16.9 4.2 L18.8 3.5 Z"/></svg></div>
+    <h1 id="joinTitle">Dołącz do imprezy</h1>
+    <p class="muted" id="joinSub">Podaj imię, żeby inni wiedzieli, kto proponuje utwory.</p>
     <form id="joinForm" class="card" style="text-align:left">
       <input id="name" type="text" maxlength="24" placeholder="Twoje imię" autocomplete="nickname" aria-label="Twoje imię" autofocus>
       <p id="joinErr" style="color:var(--danger);min-height:1.4em;margin:8px 2px"></p>
@@ -206,15 +215,163 @@
 </main>
 
 <dialog id="help">
-  <h3>Skróty klawiaturowe</h3>
+  <h3 id="helpTitle">Skróty klawiaturowe</h3>
   <div class="keys" id="keys"></div>
-  <form method="dialog" style="margin-top:16px;text-align:right"><button class="btn primary sm">Zamknij</button></form>
+  <form method="dialog" style="margin-top:16px;text-align:right"><button class="btn primary sm" id="helpClose">Zamknij</button></form>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
   'use strict';
+
+  // ------------------------------------------------------------------ language
+  // Polish is the source language; English is served to browsers that ask for it.
+  const LANG = (navigator.language || 'pl').toLowerCase().startsWith('en') ? 'en' : 'pl';
+  document.documentElement.lang = LANG;
+  const TXT = {
+    pl: {
+      offline: 'Brak połączenia z hostem – próbuję ponownie…',
+      tagline: 'kolejka na każdą imprezę',
+      shortcuts: 'Skróty klawiaturowe',
+      shortcuts_hint: 'Skróty klawiaturowe (?)',
+      change_theme: 'Zmień motyw',
+      theme: 'Motyw', theme_auto: 'automatyczny', theme_light: 'jasny', theme_dark: 'ciemny',
+      join: 'Dołącz', join_title: 'Dołącz do imprezy',
+      join_sub: 'Podaj imię, żeby inni wiedzieli, kto proponuje utwory.',
+      your_name: 'Twoje imię',
+      enter_name: 'Podaj imię',
+      join_failed: 'Nie udało się dołączyć',
+      session_expired: 'Sesja wygasła – dołącz ponownie',
+      error_status: 'Błąd {status}',
+      repeat: 'Powtarzaj', repeat_hint: 'Powtarzaj kolejkę (R)',
+      prev: 'Poprzedni', prev_hint: 'Poprzedni (P)',
+      next: 'Następny', next_hint: 'Następny (N)',
+      play_pause: 'Odtwarzaj lub pauza', toggle_hint: 'Odtwarzaj / pauza (spacja)',
+      mute: 'Wycisz', unmute: 'Wyłącz wyciszenie', mute_hint: 'Wycisz / przywróć dźwięk (M)',
+      volume: 'Głośność', volume_hint: 'Głośność telefonu hosta (+ / −)',
+      np_hint: 'Spacja – pauza · N / P – następny / poprzedni · kliknij pasek, aby przewinąć',
+      close: 'Zamknij',
+      host: 'host', guest: 'gość',
+      now_host: 'Jesteś teraz hostem!', lost_host: 'Straciłeś(-aś) uprawnienia hosta',
+      nothing_playing: 'Nic nie gra',
+      playlist_label: 'Playlista:', ask_host_playlist: 'Poproś hosta o playlistę',
+      loading: 'Ładowanie…', ad: 'Reklama', by_prefix: 'od: ',
+      tab_queue: 'Kolejka', tab_search: 'Szukaj', tab_proposals: 'Propozycje', tab_guests: 'Goście', tab_playlist: 'Playlista',
+      added_by: 'dodał(a) {name}',
+      queue_empty: 'Kolejka jest pusta',
+      queue_empty_host: 'Wczytaj playlistę w zakładce „Playlista” albo wyszukaj utwór.',
+      queue_empty_guest: 'Wyszukaj utwór i zaproponuj go hostowi.',
+      in_queue: 'W kolejce: {n}',
+      queue_hint_touch: 'Dotknij utwór, aby przenieść go na górę',
+      queue_hint_keys: 'Kliknij – zaznacz · dwukrotnie – graj · przeciągnij – zmień kolejność',
+      clear: 'Wyczyść', clear_confirm: 'Wyczyścić całą kolejkę?', queue_cleared: 'Kolejka wyczyszczona',
+      to_queue_top: 'Na górę kolejki (T)', higher: 'Wyżej (Alt+↑)', lower: 'Niżej (Alt+↓)',
+      play_now: 'Graj teraz (Enter)', delete: 'Usuń (Delete)',
+      next_up: 'NASTĘPNA', top_of_queue: 'Na górze kolejki',
+      plays_next: 'Zagra jako następna', added_to_end: 'Dodano na koniec kolejki',
+      proposal_sent: 'Wysłano propozycję do hosta',
+      nothing_found: 'Nic nie znaleziono',
+      search_placeholder: 'Szukaj utworu lub wklej link do filmu', search_song: 'Szukaj utworu',
+      searching: 'Szukam…', search: 'Szukaj',
+      add_as_next: 'Dodaj jako następną (na początek kolejki)', add_to_end: 'Dodaj na koniec kolejki',
+      propose_to_host: 'Zaproponuj hostowi', propose: 'Zaproponuj',
+      search_hint_host: 'Jako host dodajesz utwory od razu: strzałka w górę – jako następną, strzałka w dół – na koniec kolejki.',
+      search_hint_guest: 'Host zatwierdzi Twoją propozycję, zanim trafi do kolejki.',
+      my_proposals: 'Moje propozycje',
+      waiting_acceptance: 'czeka na akceptację', nothing_waiting: 'Nic nie czeka na akceptację.',
+      host_request_waiting: 'Prośba o uprawnienia hosta czeka na akceptację.',
+      request_host: 'Poproś o uprawnienia hosta', host_request_sent: 'Wysłano prośbę do hosta',
+      no_proposals: 'Brak propozycji', no_proposals_sub: 'Gdy ktoś zaproponuje utwór, zobaczysz go tutaj.',
+      legend_next: 'jako następna', legend_end: 'na koniec kolejki',
+      approve_next: 'Zatwierdź: zagraj jako następną', approve_end: 'Zatwierdź: dodaj na koniec kolejki',
+      approve: 'Zatwierdź', reject: 'Odrzuć',
+      no_guests: 'Nikt jeszcze nie dołączył', no_guests_sub: 'Pokaż gościom kod QR z aplikacji.',
+      cohost: 'Współhost', requesting_host: 'Prosi o uprawnienia hosta',
+      make_host: 'Mianuj hostem', now_host_named: '{name} jest teraz hostem',
+      revoke_host: 'Odbierz host', remove: 'Usuń', remove_confirm: 'Usunąć {name}?',
+      playlist_info: 'Wczytanie playlisty zastępuje utwory z poprzedniej playlisty. Zatwierdzone propozycje zostają. Utwory trafiają do kolejki w kolejności z YouTube.',
+      playlist_url: 'Link do publicznej playlisty YouTube', playlist_link: 'Link do playlisty',
+      shuffle: 'Losowa kolejność', load_playlist: 'Wczytaj playlistę', playlist_loaded: 'Playlista wczytana',
+      sc_tabs: 'Przełącz zakładki', sc_help: 'Pokaż tę pomoc',
+      next_track: 'Następny utwór', prev_track: 'Poprzedni utwór', sc_repeat: 'Powtarzanie kolejki',
+      sc_volume: 'Głośniej / ciszej', sc_mute: 'Wycisz / przywróć dźwięk',
+      sc_select: 'Zaznacz utwór w kolejce', sc_play_selected: 'Graj zaznaczony teraz',
+      sc_to_top: 'Zaznaczony na górę kolejki', sc_move: 'Przesuń zaznaczony wyżej / niżej',
+      sc_delete: 'Usuń zaznaczony', sc_close: 'Zamknij okno / odznacz',
+    },
+    en: {
+      offline: 'Lost connection to the host – retrying…',
+      tagline: 'a queue for every party',
+      shortcuts: 'Keyboard shortcuts',
+      shortcuts_hint: 'Keyboard shortcuts (?)',
+      change_theme: 'Change theme',
+      theme: 'Theme', theme_auto: 'auto', theme_light: 'light', theme_dark: 'dark',
+      join: 'Join', join_title: 'Join the party',
+      join_sub: 'Enter your name so others know who is proposing songs.',
+      your_name: 'Your name',
+      enter_name: 'Enter your name',
+      join_failed: 'Could not join',
+      session_expired: 'Session expired – please join again',
+      error_status: 'Error {status}',
+      repeat: 'Repeat', repeat_hint: 'Repeat queue (R)',
+      prev: 'Previous', prev_hint: 'Previous (P)',
+      next: 'Next', next_hint: 'Next (N)',
+      play_pause: 'Play or pause', toggle_hint: 'Play / pause (space)',
+      mute: 'Mute', unmute: 'Unmute', mute_hint: 'Mute / unmute (M)',
+      volume: 'Volume', volume_hint: 'Host phone volume (+ / −)',
+      np_hint: 'Space – pause · N / P – next / previous · click the bar to seek',
+      close: 'Close',
+      host: 'host', guest: 'guest',
+      now_host: 'You are now a host!', lost_host: 'You lost host access',
+      nothing_playing: 'Nothing playing',
+      playlist_label: 'Playlist:', ask_host_playlist: 'Ask the host for a playlist',
+      loading: 'Loading…', ad: 'Ad', by_prefix: 'by: ',
+      tab_queue: 'Queue', tab_search: 'Search', tab_proposals: 'Proposals', tab_guests: 'Guests', tab_playlist: 'Playlist',
+      added_by: 'added by {name}',
+      queue_empty: 'The queue is empty',
+      queue_empty_host: 'Load a playlist in the Playlist tab or search for a song.',
+      queue_empty_guest: 'Search for a song and propose it to the host.',
+      in_queue: '{n} in queue',
+      queue_hint_touch: 'Tap a song to move it to the top',
+      queue_hint_keys: 'Click – select · double-click – play · drag – reorder',
+      clear: 'Clear', clear_confirm: 'Clear the whole queue?', queue_cleared: 'Queue cleared',
+      to_queue_top: 'To top of queue (T)', higher: 'Up (Alt+↑)', lower: 'Down (Alt+↓)',
+      play_now: 'Play now (Enter)', delete: 'Delete (Delete)',
+      next_up: 'NEXT UP', top_of_queue: 'Top of the queue',
+      plays_next: 'Plays next', added_to_end: 'Added to the end of the queue',
+      proposal_sent: 'Proposal sent to the host',
+      nothing_found: 'Nothing found',
+      search_placeholder: 'Search for a song or paste a video link', search_song: 'Search for a song',
+      searching: 'Searching…', search: 'Search',
+      add_as_next: 'Add as next (start of queue)', add_to_end: 'Add to end of queue',
+      propose_to_host: 'Propose to the host', propose: 'Propose',
+      search_hint_host: 'As host you add songs straight away: arrow up – play next, arrow down – end of queue.',
+      search_hint_guest: 'The host approves your proposal before it enters the queue.',
+      my_proposals: 'My proposals',
+      waiting_acceptance: 'waiting for approval', nothing_waiting: 'Nothing is waiting for approval.',
+      host_request_waiting: 'Your host access request is waiting for approval.',
+      request_host: 'Request host access', host_request_sent: 'Request sent to the host',
+      no_proposals: 'No proposals', no_proposals_sub: 'When someone proposes a song, you will see it here.',
+      legend_next: 'play next', legend_end: 'end of queue',
+      approve_next: 'Approve: play next', approve_end: 'Approve: add to end of queue',
+      approve: 'Approve', reject: 'Reject',
+      no_guests: 'Nobody has joined yet', no_guests_sub: 'Show the QR code from the app to your guests.',
+      cohost: 'Co-host', requesting_host: 'Requesting host access',
+      make_host: 'Make host', now_host_named: '{name} is now a host',
+      revoke_host: 'Remove host', remove: 'Remove', remove_confirm: 'Remove {name}?',
+      playlist_info: 'Loading a playlist replaces the songs from the previous playlist. Approved proposals stay. Songs enter the queue in their YouTube order.',
+      playlist_url: 'Link to a public YouTube playlist', playlist_link: 'Playlist link',
+      shuffle: 'Shuffle', load_playlist: 'Load playlist', playlist_loaded: 'Playlist loaded',
+      sc_tabs: 'Switch tabs', sc_help: 'Show this help',
+      next_track: 'Next track', prev_track: 'Previous track', sc_repeat: 'Repeat queue',
+      sc_volume: 'Louder / quieter', sc_mute: 'Mute / unmute',
+      sc_select: 'Select a song in the queue', sc_play_selected: 'Play selected now',
+      sc_to_top: 'Selected to top of queue', sc_move: 'Move selected up / down',
+      sc_delete: 'Remove selected', sc_close: 'Close dialog / deselect',
+    },
+  };
+  const loc = (k, a) => (TXT[LANG][k] || TXT.pl[k] || k).replace(/\{(\w+)\}/g, (m, name) => (a && a[name] !== undefined ? a[name] : m));
   const $ = (id) => document.getElementById(id);
 
   // ------------------------------------------------------------------ helpers
@@ -247,9 +404,9 @@
     mute: 'M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z',
     qnext: 'M6 4l4 4H7v11H5V8H2l4-4zm6 3h10v2H12V7zm0 5h8v2h-8v-2zm0 5h8v2h-8v-2z',
     qend: 'M6 20l-4-4h3V5h2v11h3l-4 4zm6-14h8v2h-8V6zm0 5h8v2h-8v-2zm0 5h10v2H12v-2z',
-    bars: 'M3 11h3.4v9H3zm7.3-7h3.4v16h-3.4zm7.3 4H21v12h-3.4z',
   };
   const icon = (name) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[name]}"/></svg>`;
+  const markSvg = (style) => `<svg class="i mark" viewBox="0 0 24 24" aria-hidden="true" style="${style}"><rect class="mb b1" x="3" y="11" width="3.4" height="9" rx="1.7"/><rect class="mb b2" x="10.3" y="4" width="3.4" height="16" rx="1.7"/><rect class="mb b3" x="17.6" y="8" width="3.4" height="12" rx="1.7"/><path class="spark" d="M19.5 1.6 L20.2 3.5 L22.1 4.2 L20.2 4.9 L19.5 6.8 L18.8 4.9 L16.9 4.2 L18.8 3.5 Z"/></svg>`;
   const IS_TOUCH = matchMedia('(hover:none)').matches;
 
   const el = (tag, props = {}, ...kids) => {
@@ -282,13 +439,35 @@
     const light = mode === 'light' || (mode === 'auto' && dark$.matches);
     document.documentElement.dataset.theme = light ? 'light' : 'dark';
     $('themeBtn').innerHTML = icon(mode === 'auto' ? 'auto' : mode === 'light' ? 'sun' : 'moon');
-    $('themeBtn').title = 'Motyw: ' + { auto: 'automatyczny', light: 'jasny', dark: 'ciemny' }[mode] + ' (D)';
+    $('themeBtn').title = loc('theme') + ': ' + loc({ auto: 'theme_auto', light: 'theme_light', dark: 'theme_dark' }[mode]) + ' (D)';
   }
   function cycleTheme() { mode = MODES[(MODES.indexOf(mode) + 1) % 3]; store.set('pq_theme', mode); applyTheme(); }
   dark$.addEventListener?.('change', applyTheme);
   $('themeBtn').onclick = cycleTheme;
   $('helpBtn').innerHTML = icon('keyboard');
-  $('joinBtn').innerHTML = icon('check') + ' Dołącz';
+  $('joinBtn').innerHTML = icon('check') + ' ' + loc('join');
+  function applyStatic() {
+    $('offline').textContent = loc('offline');
+    $('tagline').textContent = loc('tagline');
+    $('helpBtn').title = loc('shortcuts_hint');
+    $('helpBtn').setAttribute('aria-label', loc('shortcuts'));
+    $('themeBtn').setAttribute('aria-label', loc('change_theme'));
+    $('joinTitle').textContent = loc('join_title');
+    $('joinSub').textContent = loc('join_sub');
+    $('name').placeholder = loc('your_name');
+    $('name').setAttribute('aria-label', loc('your_name'));
+    $('bRepeat').title = loc('repeat_hint'); $('bRepeat').setAttribute('aria-label', loc('repeat'));
+    $('bPrev').title = loc('prev_hint'); $('bPrev').setAttribute('aria-label', loc('prev'));
+    $('bToggle').title = loc('toggle_hint'); $('bToggle').setAttribute('aria-label', loc('play_pause'));
+    $('bNext').title = loc('next_hint'); $('bNext').setAttribute('aria-label', loc('next'));
+    $('bMute').title = loc('mute_hint'); $('bMute').setAttribute('aria-label', loc('mute'));
+    $('volRange').setAttribute('aria-label', loc('volume'));
+    $('volRange').title = loc('volume_hint');
+    $('npHint').textContent = loc('np_hint');
+    $('helpTitle').textContent = loc('shortcuts');
+    $('helpClose').textContent = loc('close');
+  }
+  applyStatic();
 
   // ------------------------------------------------------------------ session
   let token = store.get('pq_token');
@@ -302,8 +481,8 @@
     });
     let data = {};
     try { data = await r.json(); } catch {}
-    if (r.status === 401) { logout(); throw new Error('Sesja wygasła – dołącz ponownie'); }
-    if (!r.ok) throw new Error(data.error || 'Błąd ' + r.status);
+    if (r.status === 401) { logout(); throw new Error(loc('session_expired')); }
+    if (!r.ok) throw new Error(data.error || loc('error_status', { status: r.status }));
     return data;
   }
   const act = (path, body, ok) => api(path, body || {}).then((r) => { if (ok) toast(ok); return r; }).catch((e) => { toast(e.message); });
@@ -324,13 +503,13 @@
     e.preventDefault();
     $('joinErr').textContent = '';
     const name = $('name').value.trim();
-    if (!name) { $('joinErr').textContent = 'Podaj imię'; return; }
+    if (!name) { $('joinErr').textContent = loc('enter_name'); return; }
     $('joinBtn').disabled = true;
     try {
       const r = await fetch('/api/join', { method: 'POST', body: JSON.stringify({ name }) });
       let data = {};
       try { data = await r.json(); } catch {}
-      if (!r.ok) throw new Error(data.error || 'Nie udało się dołączyć');
+      if (!r.ok) throw new Error(data.error || loc('join_failed'));
       token = data.token; store.set('pq_token', token); store.set('pq_name', name);
       await start();
     } catch (err) { $('joinErr').textContent = err.message; }
@@ -377,8 +556,8 @@
   }
 
   const tabsFor = () => {
-    const t = [['queue', 'Kolejka', 'list', 0], ['search', 'Szukaj', 'search', 0]];
-    if (isHost()) t.push(['proposals', 'Propozycje', 'inbox', state.proposals.length], ['guests', 'Goście', 'group', state.guests.filter((g) => g.hostRequested).length], ['playlist', 'Playlista', 'link', 0]);
+    const t = [['queue', loc('tab_queue'), 'list', 0], ['search', loc('tab_search'), 'search', 0]];
+    if (isHost()) t.push(['proposals', loc('tab_proposals'), 'inbox', state.proposals.length], ['guests', loc('tab_guests'), 'group', state.guests.filter((g) => g.hostRequested).length], ['playlist', loc('tab_playlist'), 'link', 0]);
     return t;
   };
 
@@ -386,25 +565,25 @@
     if (!state) return;
     // Promoted (or demoted) by a host: reload so the whole page is built for the new role.
     if (lastRole && lastRole !== state.me.role) {
-      toast(state.me.role === 'HOST' ? 'Jesteś teraz hostem!' : 'Straciłeś(-aś) uprawnienia hosta');
+      toast(loc(state.me.role === 'HOST' ? 'now_host' : 'lost_host'));
       setTimeout(() => location.reload(), 900);
     }
     lastRole = state.me.role;
     const host = isHost();
-    const role = $('role'); role.hidden = false; role.replaceChildren(el('span', { class: 'nm' }, (state.me.name || '') + ' · '), host ? 'host' : 'gość'); role.classList.toggle('host', host);
+    const role = $('role'); role.hidden = false; role.replaceChildren(el('span', { class: 'nm' }, (state.me.name || '') + ' · '), host ? loc('host') : loc('guest')); role.classList.toggle('host', host);
 
     // now playing
     const now = state.now, tr = now.track;
     section('np', [tr, now.status, state.playlist], () => {
-      $('npTitle').textContent = tr ? tr.title : 'Nic nie gra';
+      $('npTitle').textContent = tr ? tr.title : loc('nothing_playing');
       $('npArt').style.backgroundImage = tr ? `url("${tr.thumb}")` : '';
-      $('npArt').innerHTML = tr ? '' : icon('bars').replace('class="i"', 'class="i" style="width:40px;height:40px;position:absolute;inset:0;margin:auto;opacity:.8"');
+      $('npArt').innerHTML = tr ? '' : markSvg('width:40px;height:40px;position:absolute;inset:0;margin:auto;opacity:.8');
     });
     $('np').classList.toggle('playing', now.status === 'playing');
     $('npSub').innerHTML = '';
     $('npSub').append(el('span', { class: 'eq', html: '<i></i><i></i><i></i>' }),
-      !tr ? (state.playlist ? 'Playlista: ' + state.playlist : 'Poproś hosta o playlistę') :
-      now.status === 'loading' ? 'Ładowanie…' : now.status === 'ad' ? 'Reklama' : [tr.channel, tr.by && tr.src !== 'PLAYLIST' ? 'od: ' + tr.by : ''].filter(Boolean).join(' · '));
+      !tr ? (state.playlist ? loc('playlist_label') + ' ' + state.playlist : loc('ask_host_playlist')) :
+      now.status === 'loading' ? loc('loading') : now.status === 'ad' ? loc('ad') : [tr.channel, tr.by && tr.src !== 'PLAYLIST' ? loc('by_prefix') + tr.by : ''].filter(Boolean).join(' · '));
     clock = { pos: now.pos, dur: now.dur, at: Date.now(), playing: now.status === 'playing' };
     paintClock();
     $('npTrack').classList.toggle('seek', host);
@@ -466,7 +645,7 @@
     }
   }
 
-  const rowSub = (t) => [t.channel, t.dur, t.src === 'PLAYLIST' ? '' : 'dodał(a) ' + t.by].filter(Boolean).join(' · ');
+  const rowSub = (tr) => [tr.channel, tr.dur, tr.src === 'PLAYLIST' ? '' : loc('added_by', { name: tr.by })].filter(Boolean).join(' · ');
 
   function trackItem(t, sub, actions, extra = {}) {
     return el('div', Object.assign({ class: 'item' }, extra),
@@ -476,35 +655,35 @@
   }
 
   function empty(text, sub) {
-    return el('div', { class: 'empty' }, el('div', { class: 'logo2', html: icon('bars').replace('class="i"', 'class="i" style="width:34px;height:34px"') }), el('b', {}, text), sub ? el('div', {}, sub) : null);
+    return el('div', { class: 'empty' }, el('div', { class: 'logo2', html: markSvg('width:34px;height:34px') }), el('b', {}, text), sub ? el('div', {}, sub) : null);
   }
 
   // ---- queue
   function queueView(host) {
     const q = state.queue;
-    if (!q.length) return empty('Kolejka jest pusta', host ? 'Wczytaj playlistę w zakładce „Playlista” albo wyszukaj utwór.' : 'Wyszukaj utwór i zaproponuj go hostowi.');
+    if (!q.length) return empty(loc('queue_empty'), host ? loc('queue_empty_host') : loc('queue_empty_guest'));
     const wrap = el('div');
     wrap.append(el('div', { class: 'head' },
-      el('b', {}, 'W kolejce: ' + q.length),
+      el('b', {}, loc('in_queue', { n: q.length })),
       el('span', { class: 'sp', style: 'flex:1' }),
-      host ? el('span', { class: 'muted', style: 'font-size:12px' }, IS_TOUCH ? 'Dotknij utwór, aby przenieść go na górę' : 'Kliknij – zaznacz · dwukrotnie – graj · przeciągnij – zmień kolejność') : null,
-      host ? btn('sweep', 'Wyczyść', () => confirm('Wyczyścić całą kolejkę?') && act('/api/queue/clear', {}, 'Kolejka wyczyszczona'), 'danger sm') : null));
+      host ? el('span', { class: 'muted', style: 'font-size:12px' }, IS_TOUCH ? loc('queue_hint_touch') : loc('queue_hint_keys')) : null,
+      host ? btn('sweep', loc('clear'), () => confirm(loc('clear_confirm')) && act('/api/queue/clear', {}, loc('queue_cleared')), 'danger sm') : null));
     const list = el('div', { class: 'list', id: 'qlist' });
     q.forEach((t, i) => {
       const acts = host ? el('div', { class: 'acts rowact' },
-        ibtn('top', 'Na górę kolejki (T)', () => act('/api/queue/' + t.uid + '/top'), 'mv'),
-        ibtn('up', 'Wyżej (Alt+↑)', () => act('/api/queue/' + t.uid + '/up'), 'mv'),
-        ibtn('down', 'Niżej (Alt+↓)', () => act('/api/queue/' + t.uid + '/down'), 'mv'),
-        ibtn('play', 'Graj teraz (Enter)', () => act('/api/queue/' + t.uid + '/playnow'), 'go'),
-        ibtn('trash', 'Usuń (Delete)', () => act('/api/queue/' + t.uid + '/remove'), 'bad')) : null;
-      const item = trackItem(t, (i === 0 ? 'NASTĘPNA · ' : '') + rowSub(t), acts, {
+        ibtn('top', loc('to_queue_top'), () => act('/api/queue/' + t.uid + '/top'), 'mv'),
+        ibtn('up', loc('higher'), () => act('/api/queue/' + t.uid + '/up'), 'mv'),
+        ibtn('down', loc('lower'), () => act('/api/queue/' + t.uid + '/down'), 'mv'),
+        ibtn('play', loc('play_now'), () => act('/api/queue/' + t.uid + '/playnow'), 'go'),
+        ibtn('trash', loc('delete'), () => act('/api/queue/' + t.uid + '/remove'), 'bad')) : null;
+      const item = trackItem(t, (i === 0 ? loc('next_up') + ' · ' : '') + rowSub(t), acts, {
         class: 'item' + (i === 0 ? ' next' : '') + (selected === t.uid ? ' sel' : ''),
         'data-uid': t.uid, tabindex: host ? '0' : null,
       });
       if (host) {
         item.addEventListener('click', () => {
           // A finger has no hover or keyboard: a tap sends the song to the top, like in the host app.
-          if (IS_TOUCH) { if (i > 0) act('/api/queue/' + t.uid + '/top', {}, 'Na górze kolejki'); return; }
+          if (IS_TOUCH) { if (i > 0) act('/api/queue/' + t.uid + '/top', {}, loc('top_of_queue')); return; }
           selected = t.uid; markSelected();
         });
         item.addEventListener('dblclick', () => act('/api/queue/' + t.uid + '/playnow'));
@@ -535,7 +714,7 @@
   async function propose(m, next) {
     try {
       await api('/api/propose', { videoId: m.vid, next });
-      toast(isHost() ? (next ? 'Zagra jako następna' : 'Dodano na koniec kolejki') : 'Wysłano propozycję do hosta');
+      toast(isHost() ? (next ? loc('plays_next') : loc('added_to_end')) : loc('proposal_sent'));
     } catch (e) { toast(e.message); }
   }
   async function search() {
@@ -545,29 +724,29 @@
     try {
       const r = await api('/api/search?q=' + encodeURIComponent(q));
       results = r.results || [];
-      if (!results.length) toast('Nic nie znaleziono');
+      if (!results.length) toast(loc('nothing_found'));
     } catch (e) { toast(e.message); }
     searching = false; render();
   }
   function searchView(mine, host) {
     const w = el('div');
     w.append(el('form', { class: 'search', on: { submit: (e) => { e.preventDefault(); search(); } } },
-      el('input', { id: 'q', type: 'search', placeholder: 'Szukaj utworu lub wklej link do filmu', enterkeyhint: 'search', autocomplete: 'off', 'aria-label': 'Szukaj utworu' }),
-      el('button', { class: 'btn primary', type: 'submit', disabled: searching, html: icon('search') }, searching ? 'Szukam…' : 'Szukaj')));
+      el('input', { id: 'q', type: 'search', placeholder: loc('search_placeholder'), enterkeyhint: 'search', autocomplete: 'off', 'aria-label': loc('search_song') }),
+      el('button', { class: 'btn primary', type: 'submit', disabled: searching, html: icon('search') }, searching ? loc('searching') : loc('search'))));
     if (results.length) {
       w.append(el('div', { class: 'list', style: 'margin-top:12px' }, results.map((m) => trackItem(m, [m.channel, m.dur].filter(Boolean).join(' · '),
         el('div', { class: 'acts' },
-          host ? [ibtn('qnext', 'Dodaj jako następną (na początek kolejki)', () => propose(m, true), 'go'), ibtn('qend', 'Dodaj na koniec kolejki', () => propose(m, false), 'go')]
-               : el('button', { class: 'btn primary sm', html: icon('send'), on: { click: () => propose(m, false) }, title: 'Zaproponuj hostowi' }, 'Zaproponuj'))))));
+          host ? [ibtn('qnext', loc('add_as_next'), () => propose(m, true), 'go'), ibtn('qend', loc('add_to_end'), () => propose(m, false), 'go')]
+               : el('button', { class: 'btn primary sm', html: icon('send'), on: { click: () => propose(m, false) }, title: loc('propose_to_host') }, loc('propose')))))));
     } else {
-      w.append(el('p', { class: 'muted', style: 'margin:14px 4px' }, host ? 'Jako host dodajesz utwory od razu: strzałka w górę – jako następną, strzałka w dół – na koniec kolejki.' : 'Host zatwierdzi Twoją propozycję, zanim trafi do kolejki.'));
+      w.append(el('p', { class: 'muted', style: 'margin:14px 4px' }, host ? loc('search_hint_host') : loc('search_hint_guest')));
     }
     if (!host) {
-      w.append(el('h2', {}, 'Moje propozycje'));
-      w.append(mine.length ? el('div', { class: 'list' }, mine.map((p) => trackItem(p, 'czeka na akceptację'))) : el('p', { class: 'muted' }, 'Nic nie czeka na akceptację.'));
+      w.append(el('h2', {}, loc('my_proposals')));
+      w.append(mine.length ? el('div', { class: 'list' }, mine.map((p) => trackItem(p, loc('waiting_acceptance')))) : el('p', { class: 'muted' }, loc('nothing_waiting')));
       w.append(el('div', { style: 'margin-top:18px' },
-        state.me.hostRequested ? el('p', { class: 'muted' }, 'Prośba o uprawnienia hosta czeka na akceptację.')
-          : btn('star', 'Poproś o uprawnienia hosta', async () => { await act('/api/hostrequest', {}, 'Wysłano prośbę do hosta'); })));
+        state.me.hostRequested ? el('p', { class: 'muted' }, loc('host_request_waiting'))
+          : btn('star', loc('request_host'), async () => { await act('/api/hostrequest', {}, loc('host_request_sent')); })));
     }
     return w;
   }
@@ -575,41 +754,41 @@
   // ---- host panels
   function proposalsView() {
     const p = state.proposals;
-    if (!p.length) return empty('Brak propozycji', 'Gdy ktoś zaproponuje utwór, zobaczysz go tutaj.');
-    const place = (x, where) => act('/api/proposals/' + x.id + '/approve', { place: where }, where === 'next' ? 'Zagra jako następna' : 'Dodano na koniec kolejki');
+    if (!p.length) return empty(loc('no_proposals'), loc('no_proposals_sub'));
+    const place = (x, where) => act('/api/proposals/' + x.id + '/approve', { place: where }, where === 'next' ? loc('plays_next') : loc('added_to_end'));
     return el('div', {},
-      el('p', { class: 'muted legend', html: icon('qnext') + ' jako następna &nbsp;&nbsp; ' + icon('qend') + ' na koniec kolejki' }),
+      el('p', { class: 'muted legend', html: icon('qnext') + ' ' + loc('legend_next') + ' &nbsp;&nbsp; ' + icon('qend') + ' ' + loc('legend_end') }),
       el('div', { class: 'list' }, p.map((x) => trackItem(x, x.by + ' · ' + (x.channel || ''), el('div', { class: 'acts' },
-        ibtn('close', 'Odrzuć', () => act('/api/proposals/' + x.id + '/reject'), 'bad'),
-        ibtn('qnext', 'Zatwierdź: zagraj jako następną', () => place(x, 'next'), 'go'),
-        ibtn('qend', 'Zatwierdź: dodaj na koniec kolejki', () => place(x, 'end'), 'go'))))));
+        ibtn('close', loc('reject'), () => act('/api/proposals/' + x.id + '/reject'), 'bad'),
+        ibtn('qnext', loc('approve_next'), () => place(x, 'next'), 'go'),
+        ibtn('qend', loc('approve_end'), () => place(x, 'end'), 'go'))))));
   }
 
   function guestsView() {
     const g = state.guests;
-    if (!g.length) return empty('Nikt jeszcze nie dołączył', 'Pokaż gościom kod QR z aplikacji.');
+    if (!g.length) return empty(loc('no_guests'), loc('no_guests_sub'));
     return el('div', { class: 'list' }, g.map((x) => el('div', { class: 'item guest' },
       el('span', { class: 'dot' + (x.online ? ' on' : '') }),
-      el('div', { class: 'meta' }, el('div', { class: 't' }, x.name), el('div', { class: 's' }, x.role === 'HOST' ? 'Współhost' : x.hostRequested ? 'Prosi o uprawnienia hosta' : 'Gość')),
+      el('div', { class: 'meta' }, el('div', { class: 't' }, x.name), el('div', { class: 's' }, x.role === 'HOST' ? loc('cohost') : x.hostRequested ? loc('requesting_host') : loc('guest'))),
       el('div', { class: 'acts' },
-        x.hostRequested ? [btn('close', 'Odrzuć', () => act('/api/guests/' + x.id + '/reject'), 'sm'), btn('check', 'Zatwierdź', () => act('/api/guests/' + x.id + '/approve'), 'primary sm')] : null,
-        x.role === 'GUEST' && !x.hostRequested ? btn('star', 'Mianuj hostem', () => act('/api/guests/' + x.id + '/approve', {}, x.name + ' jest teraz hostem'), 'sm') : null,
-        x.role === 'HOST' && x.id !== state.me.id ? btn('', 'Odbierz host', () => act('/api/guests/' + x.id + '/demote'), 'sm') : null,
-        x.id !== state.me.id ? btn('trash', 'Usuń', () => confirm('Usunąć ' + x.name + '?') && act('/api/guests/' + x.id + '/kick'), 'danger sm') : null))));
+        x.hostRequested ? [btn('close', loc('reject'), () => act('/api/guests/' + x.id + '/reject'), 'sm'), btn('check', loc('approve'), () => act('/api/guests/' + x.id + '/approve'), 'primary sm')] : null,
+        x.role === 'GUEST' && !x.hostRequested ? btn('star', loc('make_host'), () => act('/api/guests/' + x.id + '/approve', {}, loc('now_host_named', { name: x.name })), 'sm') : null,
+        x.role === 'HOST' && x.id !== state.me.id ? btn('', loc('revoke_host'), () => act('/api/guests/' + x.id + '/demote'), 'sm') : null,
+        x.id !== state.me.id ? btn('trash', loc('remove'), () => confirm(loc('remove_confirm', { name: x.name })) && act('/api/guests/' + x.id + '/kick'), 'danger sm') : null))));
   }
 
   function playlistView() {
     const w = el('div', { class: 'card' });
-    w.append(el('p', { class: 'muted', style: 'margin-top:0' }, 'Wczytanie playlisty zastępuje utwory z poprzedniej playlisty. Zatwierdzone propozycje zostają. Utwory trafiają do kolejki w kolejności z YouTube.'));
-    const url = el('input', { id: 'plUrl', type: 'text', placeholder: 'Link do publicznej playlisty YouTube', autocomplete: 'off', 'aria-label': 'Link do playlisty' });
+    w.append(el('p', { class: 'muted', style: 'margin-top:0' }, loc('playlist_info')));
+    const url = el('input', { id: 'plUrl', type: 'text', placeholder: loc('playlist_url'), autocomplete: 'off', 'aria-label': loc('playlist_link') });
     const shuffle = el('input', { id: 'plShuffle', type: 'checkbox' });
-    const go = btn('link', 'Wczytaj playlistę', async () => {
+    const go = btn('link', loc('load_playlist'), async () => {
       go.disabled = true;
-      try { await api('/api/playlist', { url: url.value, shuffle: shuffle.checked }); toast('Playlista wczytana'); } catch (e) { toast(e.message); }
+      try { await api('/api/playlist', { url: url.value, shuffle: shuffle.checked }); toast(loc('playlist_loaded')); } catch (e) { toast(e.message); }
       go.disabled = false;
     }, 'primary');
     url.addEventListener('keydown', (e) => { if (e.key === 'Enter') go.click(); });
-    w.append(url, el('div', { class: 'head', style: 'margin:12px 0 0' }, el('label', { class: 'sw' }, shuffle, 'Losowa kolejność'), el('span', { style: 'flex:1' }), go));
+    w.append(url, el('div', { class: 'head', style: 'margin:12px 0 0' }, el('label', { class: 'sw' }, shuffle, loc('shuffle')), el('span', { style: 'flex:1' }), go));
     return w;
   }
 
@@ -618,6 +797,7 @@
   function setVolumeUi(v) {
     $('volRange').value = v; $('volOut').textContent = v + '%';
     $('bMute').innerHTML = icon(v === 0 ? 'mute' : 'volume');
+    $('bMute').setAttribute('aria-label', loc(v === 0 ? 'unmute' : 'mute'));
   }
   function setVolume(v, now) {
     v = Math.min(100, Math.max(0, Math.round(v)));
@@ -646,10 +826,10 @@
 
   // ------------------------------------------------------------------ keyboard
   const SHORTCUTS = [
-    ['/', 'Szukaj utworu', false], ['1 – 5', 'Przełącz zakładki', false], ['D', 'Zmień motyw', false], ['?', 'Pokaż tę pomoc', false],
-    ['Spacja', 'Odtwarzaj / pauza', true], ['N', 'Następny utwór', true], ['P', 'Poprzedni utwór', true], ['R', 'Powtarzanie kolejki', true], ['+  /  −', 'Głośniej / ciszej', true], ['M', 'Wycisz / przywróć dźwięk', true],
-    ['↑ ↓  lub  J K', 'Zaznacz utwór w kolejce', true], ['Enter', 'Graj zaznaczony teraz', true], ['T', 'Zaznaczony na górę kolejki', true],
-    ['Alt + ↑ / ↓', 'Przesuń zaznaczony wyżej / niżej', true], ['Delete', 'Usuń zaznaczony', true], ['Esc', 'Zamknij okno / odznacz', false],
+    ['/', loc('search_song'), false], ['1 – 5', loc('sc_tabs'), false], ['D', loc('change_theme'), false], ['?', loc('sc_help'), false],
+    ['Spacja', loc('play_pause'), true], ['N', loc('next_track'), true], ['P', loc('prev_track'), true], ['R', loc('sc_repeat'), true], ['+  /  −', loc('sc_volume'), true], ['M', loc('sc_mute'), true],
+    ['↑ ↓  lub  J K', loc('sc_select'), true], ['Enter', loc('sc_play_selected'), true], ['T', loc('sc_to_top'), true],
+    ['Alt + ↑ / ↓', loc('sc_move'), true], ['Delete', loc('sc_delete'), true], ['Esc', loc('sc_close'), false],
   ];
   function openHelp() {
     const host = isHost();
