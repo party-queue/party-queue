@@ -7,6 +7,14 @@ git tag `v<version>`.
 
 ## [Unreleased]
 
+### Added
+- English localization: the app follows the system language or the per-app language (Polish and English, selectable in
+  Settings → Apps → Party Queue → App language on Android 13+), and the guest page follows the guest browser's language.
+  Error messages from the guest API are localized to the guest's language too.
+- The logo comes alive in short bursts: on open and briefly again every ~28 s (app and guest page) the bars pulse
+  to a 112 BPM beat with per-bar accents and the spark blinks on the downbeat, then everything rests. System
+  reduced-motion settings turn this off.
+
 ### Changed
 - Search field: the separate *Szukaj* button is gone. A magnifier inside the field submits the search (a spinner
   while it runs), and the slimmer field now spans the full row width next to the close button.

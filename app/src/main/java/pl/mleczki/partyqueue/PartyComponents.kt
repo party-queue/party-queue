@@ -25,8 +25,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
+import kotlinx.coroutines.delay
+import kotlin.math.exp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -57,24 +63,97 @@ import androidx.compose.ui.unit.sp
 /** Relative heights of the four equaliser bars that make up the logo. */
 private val MarkBars = floatArrayOf(0.46f, 0.82f, 0.62f, 0.34f)
 
-/** The Party Queue mark: four equaliser bars and a spark. */
+/** One burst is exactly two bars at [LOGO_BPM]; the logo rests for a while between bursts. */
+private const val LOGO_BPM = 112f
+private const val LOGO_BURST_S = 8f * 60f / LOGO_BPM
+private const val LOGO_REST_MS = 24_000L
+
+/** Per-bar accents for beats 1–4 (the guest page's three-bar mark uses the first three rows): a pattern, not a wobble. */
+private val MarkAccents = arrayOf(
+    floatArrayOf(1.00f, 0.35f, 0.80f, 0.35f),
+    floatArrayOf(0.45f, 1.00f, 0.40f, 0.90f),
+    floatArrayOf(0.70f, 0.55f, 0.75f, 0.55f),
+    floatArrayOf(0.30f, 0.50f, 0.30f, 0.65f),
+)
+
+/**
+ * The Party Queue mark: four equaliser bars and a spark.
+ * With [animated] the bars dance and the spark blinks for a few seconds when the mark first appears (the opening
+ * moment) and then briefly again every ~25 s — often enough to feel alive, rarely enough not to nag.
+ * Nothing animates while the logo rests, so the idle cost is one delayed coroutine.
+ */
 @Composable
-fun BrandMark(modifier: Modifier = Modifier, size: Dp = 32.dp, bars: Brush? = null, spark: Color = Brand.Orange) {
+fun BrandMark(
+    modifier: Modifier = Modifier,
+    size: Dp = 32.dp,
+    bars: Brush? = null,
+    spark: Color = Brand.Orange,
+    animated: Boolean = false,
+    reduceMotion: Boolean = false,
+) {
+    // Seconds into the current burst; negative while resting (the plain mark).
+    var phase by remember { mutableFloatStateOf(-1f) }
+    if (animated && !reduceMotion) {
+        LaunchedEffect(Unit) {
+            while (true) {
+                val start = withFrameMillis { it }
+                while (true) {
+                    val t = (withFrameMillis { it } - start) / 1000f
+                    if (t >= LOGO_BURST_S) break
+                    phase = t
+                }
+                phase = -1f
+                delay(LOGO_REST_MS)
+            }
+        }
+    }
     Canvas(modifier.size(size)) {
         val brush = bars ?: Brand.horizontal()
-        drawMark(brush, spark)
+        if (phase < 0f) drawMark(brush, spark, MarkBars, 1f, 1f)
+        else drawMark(brush, spark, animatedMarkBars(phase), sparkAlpha(phase), sparkScale(phase))
     }
 }
 
-private fun DrawScope.drawMark(bars: Brush, spark: Color) {
+/**
+ * Bar heights t seconds into a burst: each beat kicks the bars with a sharp attack that decays (like a drum hit),
+ * weighted by the bar's accent for that beat in the bar. The pattern repeats every four beats.
+ */
+private fun animatedMarkBars(t: Float): FloatArray {
+    val env = burstEnvelope(t)
+    val beats = t / (60f / LOGO_BPM)
+    val beatIndex = beats.toInt()
+    val pulse = exp(-3f * (beats - beatIndex))
+    return FloatArray(MarkBars.size) { i ->
+        val accent = MarkAccents[i][((beatIndex % 4) + 4) % 4]
+        (MarkBars[i] * (1f + env * 0.40f * accent * (pulse - 0.30f))).coerceIn(0.12f, 1.02f)
+    }
+}
+
+/** Decay since the last downbeat (every four beats): the spark blinks there, and only there. */
+private fun sparkPulse(t: Float): Float {
+    val beatDur = 60f / LOGO_BPM
+    return exp(-5f * (t % (4 * beatDur)))
+}
+
+private fun sparkAlpha(t: Float): Float = 1f - burstEnvelope(t) * 0.75f * sparkPulse(t)
+
+private fun sparkScale(t: Float): Float = 1f + burstEnvelope(t) * 0.30f * sparkPulse(t)
+
+/** Smooth 0→1→0 envelope over one burst, so the mark settles back instead of stopping abruptly. */
+private fun burstEnvelope(t: Float): Float {
+    val x = minOf(t / 0.15f, (LOGO_BURST_S - t) / 0.6f, 1f).coerceIn(0f, 1f)
+    return x * x * (3f - 2f * x)
+}
+
+private fun DrawScope.drawMark(bars: Brush, spark: Color, heights: FloatArray, sparkAlpha: Float, sparkScale: Float) {
     val s = size.minDimension
     val barW = s * 0.14f
     val gap = s * 0.075f
-    val total = MarkBars.size * barW + (MarkBars.size - 1) * gap
+    val total = heights.size * barW + (heights.size - 1) * gap
     val left = (s - total) / 2f
     val base = s * 0.84f
     val maxH = s * 0.66f
-    MarkBars.forEachIndexed { i, h ->
+    heights.forEachIndexed { i, h ->
         val x = left + i * (barW + gap)
         drawRoundRect(
             brush = bars,
@@ -92,7 +171,9 @@ private fun DrawScope.drawMark(bars: Brush, spark: Color) {
         quadraticTo(cx, cy, cx, cy + r); quadraticTo(cx, cy, cx - r, cy)
         quadraticTo(cx, cy, cx, cy - r); close()
     }
-    drawPath(path, spark)
+    drawScale(sparkScale, sparkScale, pivot = Offset(cx, cy)) {
+        drawPath(path, spark.copy(alpha = sparkAlpha.coerceIn(0f, 1f)))
+    }
 }
 
 // ------------------------------------------------------------------ equaliser
