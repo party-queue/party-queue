@@ -312,6 +312,22 @@ fun SearchGlyph(color: Color, size: Dp = 22.dp) = Canvas(Modifier.size(size)) {
     drawLine(color, Offset(s * 0.66f, s * 0.66f), Offset(s * 0.9f, s * 0.9f), s * 0.11f, StrokeCap.Round)
 }
 
+/** The YouTube mark: a rounded rectangle with a play triangle. */
+@Composable
+fun YouTubeGlyph(color: Color, size: Dp = 24.dp) = Canvas(Modifier.size(width = size * 1.35f, height = size)) {
+    val w = this.size.width
+    val h = this.size.height
+    val stroke = h * 0.11f
+    drawRoundRect(color, Offset(stroke / 2, stroke / 2), Size(w - stroke, h - stroke), CornerRadius(h * 0.22f, h * 0.22f), style = Stroke(stroke))
+    val p = Path().apply {
+        moveTo(w * 0.42f, h * 0.34f)
+        lineTo(w * 0.68f, h * 0.5f)
+        lineTo(w * 0.42f, h * 0.66f)
+        close()
+    }
+    drawPath(p, color)
+}
+
 @Composable
 fun CloseGlyph(color: Color, size: Dp = 22.dp) = Canvas(Modifier.size(size)) {
     val s = this.size.minDimension

@@ -443,13 +443,18 @@ private fun PartyTabs(labels: List<String>, badges: List<Int>, selected: Int, on
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            label,
-                            fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Medium,
-                            fontSize = 14.sp,
-                            maxLines = 1,
-                            color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        if (label == "YouTube") {
+                            // The word is long for an equal-width tab row; the mark reads faster and stays named for accessibility (see semantics above).
+                            YouTubeGlyph(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, size = 20.dp)
+                        } else {
+                            Text(
+                                label,
+                                fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Medium,
+                                fontSize = 14.sp,
+                                maxLines = 1,
+                                color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         if (badges[i] > 0) {
                             Spacer(Modifier.width(5.dp))
                             Box(
@@ -877,11 +882,9 @@ private fun QueueTab(state: State<Snapshot>, party: PartyController, onSearch: (
             Column(Modifier.weight(1f)) {
                 Text("W kolejce: ${queue.size}", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "Dotknij: na górę · w prawo: graj · w lewo: usuń · przytrzymaj i przesuń: kolejność",
+                    "Prawo: gra teraz · lewo: usuwa\nDotknij: następny · przytrzymaj: przesuwa",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 11.sp,
-                    lineHeight = 14.sp,
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
@@ -1053,6 +1056,20 @@ private fun InviteTab(state: State<Snapshot>, party: PartyController, port: Int,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(9.dp).clip(CircleShape).background(if (guests.any { it.id in online }) Brand.Lime else MaterialTheme.colorScheme.outline))
+                        Spacer(Modifier.width(7.dp))
+                        Text(
+                            buildString {
+                                append("Goście online: ${guests.count { it.id in online }} z ${guests.size}")
+                                if (!joinOpen) append(" · nowi goście zablokowani")
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Bold,
+                            color = if (joinOpen) MaterialTheme.colorScheme.onSurface else Brand.Pink,
+                        )
+                    }
                 }
                 if (addresses.size > 1) {
                     Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

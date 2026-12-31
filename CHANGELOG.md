@@ -10,10 +10,19 @@ git tag `v<version>`.
 ### Changed
 - Search field: the separate *Szukaj* button is gone. A magnifier inside the field submits the search (a spinner
   while it runs), and the slimmer field now spans the full row width next to the close button.
+- Player card: previous/next are dimmed until a track is loaded, and the subtitle reflects a filled but not-yet-started
+  queue instead of always pointing at the YouTube tab.
+- Invite tab shows how many guests are online (and whether new guests are blocked) right under the QR code.
+- The queue's add-song pill reads as a button ("Dodaj piosenkę" with a plus) instead of a fake text field, and the
+  gesture hint is spelled out in plain words.
+- The YouTube tab is now the YouTube icon instead of the word "YouTube".
 
 ### Fixed
 - The search field placeholder ("Tytuł, wykonawca albo link") no longer wraps onto two lines and stretches the field
   tall on narrow screens; it stays on one line and ellipsizes, like the YouTube tab address field.
+- The search field has a clear (×) button while the query is non-empty.
+- Icon-only buttons (transport, theme, volume mute, preview, search arrows, close/clear) have accessibility labels.
+- Load-problem and notice banners overlay the top of the tab content instead of pushing the layout down and back.
 
 ## [0.3.0] - 2026-10-12
 

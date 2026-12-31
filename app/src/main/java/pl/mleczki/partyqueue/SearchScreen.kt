@@ -73,12 +73,13 @@ fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .border(1.5.dp, Brand.horizontal(), RoundedCornerShape(50))
             .clickable(onClick = onClick)
+            .semantics(mergeDescendants = true) { contentDescription = "Dodaj piosenkę — otwórz wyszukiwarkę" }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SearchGlyph(MaterialTheme.colorScheme.primary)
+        PlusGlyph(MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(10.dp))
-        Text("Szukaj piosenki do dodania", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Text("Dodaj piosenkę", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
     }
 }
 
