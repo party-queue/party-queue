@@ -26,6 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -134,14 +136,23 @@ fun SearchDialog(party: PartyController, onDismiss: () -> Unit) {
                         value = query,
                         onValueChange = { query = it },
                         singleLine = true,
-                        placeholder = { Text("Tytuł, wykonawca albo link", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        placeholder = { Text("Tytuł, wykonawca albo link", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium) },
+                        leadingIcon = {
+                            val canSearch = !busy && query.isNotBlank()
+                            IconButton(onClick = { search() }, enabled = canSearch) {
+                                if (busy) {
+                                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                } else {
+                                    SearchGlyph(if (canSearch) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f))
+                                }
+                            }
+                        },
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { search() }),
                         modifier = Modifier.weight(1f).focusRequester(focus),
                         shape = RoundedCornerShape(50),
                     )
-                    Spacer(Modifier.width(8.dp))
-                    GradientButton("Szukaj", { search() }, enabled = !busy && query.isNotBlank())
                 }
                 PlaceLegend()
                 if (busy) Text("Szukam…", Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.primary)

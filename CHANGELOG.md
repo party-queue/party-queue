@@ -7,6 +7,10 @@ git tag `v<version>`.
 
 ## [Unreleased]
 
+### Changed
+- Search field: the separate *Szukaj* button is gone. A magnifier inside the field submits the search (a spinner
+  while it runs), and the slimmer field now spans the full row width next to the close button.
+
 ### Fixed
 - The search field placeholder ("Tytuł, wykonawca albo link") no longer wraps onto two lines and stretches the field
   tall on narrow screens; it stays on one line and ellipsizes, like the YouTube tab address field.
