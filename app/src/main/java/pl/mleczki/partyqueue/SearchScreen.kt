@@ -134,7 +134,7 @@ fun SearchDialog(party: PartyController, onDismiss: () -> Unit) {
                         value = query,
                         onValueChange = { query = it },
                         singleLine = true,
-                        placeholder = { Text("Tytuł, wykonawca albo link") },
+                        placeholder = { Text("Tytuł, wykonawca albo link", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { search() }),
                         modifier = Modifier.weight(1f).focusRequester(focus),

@@ -7,6 +7,10 @@ git tag `v<version>`.
 
 ## [Unreleased]
 
+### Fixed
+- The search field placeholder ("Tytuł, wykonawca albo link") no longer wraps onto two lines and stretches the field
+  tall on narrow screens; it stays on one line and ellipsizes, like the YouTube tab address field.
+
 ## [0.3.0] - 2026-10-12
 
 ### Added
