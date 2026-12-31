@@ -63,7 +63,7 @@ class YouTubeParserTest {
         assertEquals(1, YouTubeParser.extractVideos(YouTubeParser.initialData(html)).size)
     }
 
-    @Test(expected = IllegalStateException::class)
+    @Test(expected = PartyException::class)
     fun `rejects pages without initial data`() {
         YouTubeParser.initialData("<html>consent</html>")
     }

@@ -8,6 +8,7 @@ import org.json.JSONTokener
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -24,7 +25,10 @@ interface MetaSource {
     suspend fun watchPlaylist(videoId: String, listId: String): Pair<String, List<Meta>>
 }
 
-class YouTubeClient : MetaSource {
+class YouTubeClient(
+    /** Localized fallback titles when YouTube itself gives none; the app passes its resources. */
+    private val text: (Int, Array<out Any>) -> String = { id, _ -> if (id == R.string.mix_title_format) "Mix" else "Playlista" },
+) : MetaSource {
 
     private val cache = ConcurrentHashMap<String, Meta>()
     private val searchCache = ConcurrentHashMap<String, Pair<Long, List<Meta>>>()
@@ -44,24 +48,24 @@ class YouTubeClient : MetaSource {
     }
 
     override suspend fun playlist(urlOrId: String): Pair<String, List<Meta>> = withContext(Dispatchers.IO) {
-        val id = parsePlaylistId(urlOrId) ?: throw IllegalArgumentException("To nie wygląda na playlistę YouTube")
+        val id = parsePlaylistId(urlOrId) ?: throw PartyException(R.string.err_not_a_playlist)
         val html = http("https://www.youtube.com/playlist?list=$id")
         val data = YouTubeParser.initialData(html)
         val videos = YouTubeParser.extractVideos(data)
-        if (videos.isEmpty()) throw IllegalStateException("Playlista jest pusta, prywatna albo niedostępna")
+        if (videos.isEmpty()) throw PartyException(R.string.err_playlist_empty)
         videos.forEach(::remember)
         val title = YouTubeParser.playlistTitle(data)
             ?: Regex("<title>(.*?)</title>").find(html)?.groupValues?.get(1)?.removeSuffix(" - YouTube")
-            ?: "Playlista"
+            ?: text(R.string.default_playlist_title, emptyArray())
         title to videos
     }
 
     override suspend fun watchPlaylist(videoId: String, listId: String): Pair<String, List<Meta>> = withContext(Dispatchers.IO) {
         val data = YouTubeParser.initialData(http("https://www.youtube.com/watch?v=$videoId&list=$listId&start_radio=1"))
         val videos = YouTubeParser.extractPlaylistPanel(data)
-        if (videos.isEmpty()) throw IllegalStateException("Ten mix nie jest dostępny bez logowania")
+        if (videos.isEmpty()) throw PartyException(R.string.err_mix_needs_login)
         videos.forEach(::remember)
-        (YouTubeParser.playlistTitle(data) ?: "Mix: ${videos.first().title}") to videos
+        (YouTubeParser.playlistTitle(data) ?: text(R.string.mix_title_format, arrayOf(videos.first().title))) to videos
     }
 
     override suspend fun meta(videoId: String): Meta {
@@ -79,7 +83,7 @@ class YouTubeClient : MetaSource {
                     if (title.isNullOrBlank()) throw IllegalStateException()
                     Meta(videoId, title)
                 } catch (_: Exception) {
-                    throw IllegalArgumentException("Nie znaleziono filmu")
+                    throw PartyException(R.string.err_video_not_found)
                 }
             }
             remember(m)
@@ -92,7 +96,7 @@ class YouTubeClient : MetaSource {
         c.connectTimeout = 10_000
         c.readTimeout = 15_000
         c.setRequestProperty("User-Agent", UA)
-        c.setRequestProperty("Accept-Language", "pl-PL,pl;q=0.9,en;q=0.8")
+        c.setRequestProperty("Accept-Language", Locale.getDefault().toLanguageTag() + ",en;q=0.8")
         c.setRequestProperty("Cookie", "SOCS=CAI; CONSENT=YES+cb")
         try {
             if (c.responseCode !in 200..299) throw IllegalStateException("HTTP ${c.responseCode}")

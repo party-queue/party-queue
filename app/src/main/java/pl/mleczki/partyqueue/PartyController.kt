@@ -28,7 +28,6 @@ interface VolumeControl {
     fun setPercent(percent: Int)
 }
 
-class PartyException(message: String) : Exception(message)
 
 /**
  * Single source of truth for the party: queue, proposals, guests and what the player is doing.
@@ -39,6 +38,8 @@ class PartyController(
     private val prefs: SharedPreferences,
     val yt: MetaSource,
     private val scope: CoroutineScope,
+    /** Formats the few strings the controller itself puts into the state (notices, fallback titles); the app passes its resources, tests a stub. */
+    private val text: (Int, Array<out Any>) -> String = { _, args -> args.firstOrNull()?.toString().orEmpty() },
 ) {
     var player: PlayerPort? = null
     var volumeControl: VolumeControl? = null
@@ -120,9 +121,9 @@ class PartyController(
     /** Anyone who reaches the page and gives a name is a guest; the host can close the door with [setJoinOpen]. */
     fun join(name: String): Guest {
         val s = _state.value
-        if (!s.joinOpen) throw PartyException("Dołączanie jest zamknięte")
+        if (!s.joinOpen) throw PartyException(R.string.err_join_closed)
         val clean = name.trim().replace(Regex("\\s+"), " ").take(24)
-        if (clean.isEmpty()) throw PartyException("Podaj imię")
+        if (clean.isEmpty()) throw PartyException(R.string.err_enter_name)
         val g = Guest(randomToken(8), clean, Role.GUEST, randomToken(32))
         _state.update { it.copy(guests = it.guests + g) }
         persist()
@@ -170,10 +171,10 @@ class PartyController(
         }
         val s = _state.value
         if (s.proposals.count { it.byId == by.id } >= MAX_PENDING_PER_GUEST) {
-            throw PartyException("Masz już $MAX_PENDING_PER_GUEST propozycji czekających na akceptację")
+            throw PartyException(R.string.err_propose_limit, MAX_PENDING_PER_GUEST)
         }
         if (s.proposals.any { it.byId == by.id && it.meta.videoId == videoId }) {
-            throw PartyException("Już to zaproponowałeś(-aś)")
+            throw PartyException(R.string.err_propose_duplicate)
         }
         val p = Proposal(randomToken(8), meta, by.id, by.name, System.currentTimeMillis())
         _state.update { it.copy(proposals = it.proposals + p) }
@@ -252,11 +253,11 @@ class PartyController(
 
     /** Import from a playlist page the host's own browser loaded (also works for private lists after signing in). */
     fun importPlaylistData(url: String, data: String, shuffleIt: Boolean) {
-        val json = try { JSONObject(data) } catch (e: Exception) { throw PartyException("Nie udało się odczytać playlisty ze strony") }
+        val json = try { JSONObject(data) } catch (e: Exception) { throw PartyException(R.string.err_playlist_parse) }
         // A watch page (Mix, or a playlist opened from a video) lists its songs in the "up next" panel.
         val videos = YouTubeParser.extractPlaylistPanel(json).ifEmpty { YouTubeParser.extractVideos(json) }
-        if (videos.isEmpty()) throw PartyException("Na tej stronie nie ma żadnych utworów do zaimportowania")
-        applyPlaylist(YouTubeParser.playlistTitle(json) ?: "Playlista", videos, url, shuffleIt)
+        if (videos.isEmpty()) throw PartyException(R.string.err_playlist_no_songs)
+        applyPlaylist(YouTubeParser.playlistTitle(json) ?: text(R.string.default_playlist_title, emptyArray()), videos, url, shuffleIt)
     }
 
     private fun applyPlaylist(title: String, videos: List<Meta>, url: String, shuffleIt: Boolean) {
@@ -281,7 +282,7 @@ class PartyController(
 
     /** Sets the phone's media volume (0..100) and tells everybody. */
     fun setVolume(percent: Int) {
-        volumeControl?.setPercent(percent.coerceIn(0, 100)) ?: throw PartyException("Nie można zmienić głośności")
+        volumeControl?.setPercent(percent.coerceIn(0, 100)) ?: throw PartyException(R.string.err_volume)
         refreshVolume()
     }
 
@@ -364,7 +365,7 @@ class PartyController(
         watchdog = scope.launch {
             delay(LOAD_TIMEOUT_MS)
             if (_state.value.current?.uid == t.uid && _state.value.player.status != "playing") {
-                _state.update { it.copy(notice = "Pominięto: nie udało się odtworzyć „${t.title}”") }
+                _state.update { it.copy(notice = text(R.string.notice_skipped_load, arrayOf(t.title))) }
                 next()
             }
         }
@@ -406,7 +407,7 @@ class PartyController(
             "error" -> scope.launch {
                 delay(1500)
                 if (_state.value.current?.uid == cur.uid) {
-                    _state.update { it.copy(notice = "Pominięto: błąd odtwarzania „${cur.title}”") }
+                    _state.update { it.copy(notice = text(R.string.notice_skipped_error, arrayOf(cur.title))) }
                     next()
                 }
             }

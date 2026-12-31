@@ -11,7 +11,7 @@ object YouTubeParser {
 
     fun initialData(html: String): JSONObject {
         val marker = html.indexOf("var ytInitialData")
-        if (marker < 0) throw IllegalStateException("Nieoczekiwana odpowiedź YouTube")
+        if (marker < 0) throw PartyException(R.string.err_unexpected_youtube)
         val start = html.indexOf('{', marker)
         return JSONObject(JSONTokener(html.substring(start)))
     }

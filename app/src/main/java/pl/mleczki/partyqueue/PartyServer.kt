@@ -1,7 +1,10 @@
 package pl.mleczki.partyqueue
 
 import android.content.Context
+import android.content.res.Configuration
 import android.util.Log
+import androidx.annotation.StringRes
+import java.util.Locale
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
@@ -42,31 +45,51 @@ private suspend fun respondJson(call: ApplicationCall, status: HttpStatusCode, b
 }
 
 /** Authenticates, parses the JSON body and maps domain errors to 4xx answers. */
-private suspend fun handle(party: PartyController, call: ApplicationCall, hostOnly: Boolean = false, block: suspend (Guest, JSONObject) -> Any?) {
+private suspend fun handle(party: PartyController, call: ApplicationCall, context: Context?, hostOnly: Boolean = false, block: suspend (Guest, JSONObject) -> Any?) {
     val user = party.guestByToken(tokenOf(call))
     if (user == null) {
-        return respondJson(call, HttpStatusCode.Unauthorized, JSONObject().put("error", "Zaloguj się ponownie"))
+        return respondJson(call, HttpStatusCode.Unauthorized, JSONObject().put("error", tr(context, call, R.string.err_login_again)))
     }
     if (hostOnly && user.role != Role.HOST) {
-        return respondJson(call, HttpStatusCode.Forbidden, JSONObject().put("error", "Wymagane uprawnienia hosta"))
+        return respondJson(call, HttpStatusCode.Forbidden, JSONObject().put("error", tr(context, call, R.string.err_host_required)))
     }
     try {
         val body = runCatching { JSONObject(call.receiveText().ifBlank { "{}" }) }.getOrDefault(JSONObject())
         val result = block(user, body)
         respondJson(call, HttpStatusCode.OK, result ?: JSONObject().put("ok", true))
     } catch (e: PartyException) {
-        respondJson(call, HttpStatusCode.BadRequest, JSONObject().put("error", e.message))
+        respondJson(call, HttpStatusCode.BadRequest, JSONObject().put("error", errorText(context, call, e)))
     } catch (e: IllegalArgumentException) {
-        respondJson(call, HttpStatusCode.BadRequest, JSONObject().put("error", e.message ?: "Błędne dane"))
+        respondJson(call, HttpStatusCode.BadRequest, JSONObject().put("error", e.message?.takeIf { it.isNotBlank() } ?: tr(context, call, R.string.err_bad_data)))
     } catch (e: Exception) {
         Log.w("PartyQueue", "request failed", e)
-        respondJson(call, HttpStatusCode.InternalServerError, JSONObject().put("error", e.message ?: "Błąd serwera"))
+        respondJson(call, HttpStatusCode.InternalServerError, JSONObject().put("error", tr(context, call, R.string.err_server)))
     }
 }
 
 
+/** A string in the guest's language: English when the browser asks for it, Polish (the default resources) otherwise. */
+private fun tr(context: Context?, call: ApplicationCall, @StringRes id: Int, vararg args: Any): String {
+    if (context == null) return ""
+    val tag = call.request.header("Accept-Language")?.substringBefore(',')?.substringBefore(';')?.trim()?.lowercase()
+    val locale = if (tag?.startsWith("en") == true) Locale.ENGLISH else Locale("pl")
+    val cfg = Configuration(context.resources.configuration).apply { setLocale(locale) }
+    return context.createConfigurationContext(cfg).getString(id, *args)
+}
+
+private fun errorText(context: Context?, call: ApplicationCall, e: PartyException): String =
+    if (e.resId != 0) tr(context, call, e.resId, *e.args) else e.message ?: tr(context, call, R.string.error_generic)
+
+/** Shown in the host's player pane while nothing is playing. */
+private fun idleHtml(context: Context?, call: ApplicationCall): String = """<!doctype html><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:#14151a;color:#9aa0b4;font-family:system-ui,sans-serif;text-align:center">
+    <div style="font-size:min(22px,26vh);color:#eceef4">Party Queue</div>
+    <div style="font-size:min(16px,19vh)">${tr(context, call, R.string.idle_hint)}</div></body>"""
+
 /** The whole guest/co-host API. Separate from [PartyServer] so tests can run it without Android. */
-fun Application.partyModule(party: PartyController, indexHtml: String) {
+fun Application.partyModule(party: PartyController, indexHtml: String, context: Context? = null) {
     install(WebSockets) {
         pingPeriod = 15.seconds
         timeout = 30.seconds
@@ -74,7 +97,7 @@ fun Application.partyModule(party: PartyController, indexHtml: String) {
     routing {
         // Shown in the host's player pane while nothing is playing.
         get("/idle") {
-            call.respondText(PartyServer.IDLE_HTML, ContentType.Text.Html)
+            call.respondText(idleHtml(context, call), ContentType.Text.Html)
         }
 
         get("/") {
@@ -88,19 +111,19 @@ fun Application.partyModule(party: PartyController, indexHtml: String) {
                 val g = party.join(body.optString("name"))
                 respondJson(call, HttpStatusCode.OK, JSONObject().put("token", g.token).put("id", g.id))
             } catch (e: PartyException) {
-                respondJson(call, HttpStatusCode.Forbidden, JSONObject().put("error", e.message))
+                respondJson(call, HttpStatusCode.Forbidden, JSONObject().put("error", errorText(context, call, e)))
             }
         }
 
         get("/api/state") {
             val user = party.guestByToken(tokenOf(call))
-            if (user == null) respondJson(call, HttpStatusCode.Unauthorized, JSONObject().put("error", "Zaloguj się ponownie"))
+            if (user == null) respondJson(call, HttpStatusCode.Unauthorized, JSONObject().put("error", tr(context, call, R.string.err_login_again)))
             else respondJson(call, HttpStatusCode.OK, party.jsonFor(user.id))
         }
 
         get("/api/search") {
             val q = call.request.queryParameters["q"].orEmpty()
-            handle(party, call) { _, _ ->
+            handle(party, call, context) { _, _ ->
                 if (q.isBlank()) JSONArray() else {
                     val videoId = YouTubeClient.parseVideoId(q)
                     val list = if (videoId != null) listOf(party.yt.meta(videoId)) else party.yt.search(q)
@@ -110,9 +133,9 @@ fun Application.partyModule(party: PartyController, indexHtml: String) {
         }
 
         post("/api/propose") {
-            handle(party, call) { user, body ->
+            handle(party, call, context) { user, body ->
                 val id = YouTubeClient.parseVideoId(body.optString("videoId"))
-                    ?: throw PartyException("To nie wygląda na film z YouTube")
+                    ?: throw PartyException(R.string.err_not_youtube_video)
                 if (user.role == Role.HOST && body.optBoolean("next")) {
                     party.enqueue(party.yt.meta(id), user.name, Source.HOST, playNext = true)
                 } else {
@@ -123,29 +146,29 @@ fun Application.partyModule(party: PartyController, indexHtml: String) {
         }
 
         post("/api/hostrequest") {
-            handle(party, call) { user, _ -> party.requestHost(user.id); null }
+            handle(party, call, context) { user, _ -> party.requestHost(user.id); null }
         }
 
         // ---- host-only
         post("/api/proposals/{id}/{action}") {
-            handle(party, call, hostOnly = true) { _, body ->
+            handle(party, call, context, hostOnly = true) { _, body ->
                 val id = call.parameters["id"].orEmpty()
                 when (call.parameters["action"]) {
                     // "place": "next" or "end"; without it the song goes behind other requests, before the playlist
                     "approve" -> party.approve(id, when (body.optString("place")) { "next" -> true; "end" -> false; else -> null })
                     "reject" -> party.reject(id)
-                    else -> throw PartyException("Nieznana akcja")
+                    else -> throw PartyException(R.string.err_unknown_action)
                 }
                 null
             }
         }
 
         post("/api/queue/clear") {
-            handle(party, call, hostOnly = true) { _, _ -> party.clearQueue(); null }
+            handle(party, call, context, hostOnly = true) { _, _ -> party.clearQueue(); null }
         }
 
         post("/api/queue/{uid}/{action}") {
-            handle(party, call, hostOnly = true) { _, body ->
+            handle(party, call, context, hostOnly = true) { _, body ->
                 val uid = call.parameters["uid"].orEmpty()
                 when (call.parameters["action"]) {
                     "move" -> party.move(uid, body.optInt("delta"))
@@ -154,14 +177,14 @@ fun Application.partyModule(party: PartyController, indexHtml: String) {
                     "down" -> party.move(uid, 1)
                     "playnow" -> party.playNow(uid)
                     "top" -> party.moveToFront(uid)
-                    else -> throw PartyException("Nieznana akcja")
+                    else -> throw PartyException(R.string.err_unknown_action)
                 }
                 null
             }
         }
 
         post("/api/player/{cmd}") {
-            handle(party, call, hostOnly = true) { _, body ->
+            handle(party, call, context, hostOnly = true) { _, body ->
                 when (call.parameters["cmd"]) {
                     "toggle" -> party.togglePlay()
                     "next" -> party.skip()
@@ -169,28 +192,28 @@ fun Application.partyModule(party: PartyController, indexHtml: String) {
                     "seek" -> party.seek(body.optLong("ms"))
                     "repeat" -> party.setRepeat(body.optBoolean("on"))
                     "volume" -> party.setVolume(body.optInt("level"))
-                    else -> throw PartyException("Nieznana komenda")
+                    else -> throw PartyException(R.string.err_unknown_command)
                 }
                 null
             }
         }
 
         post("/api/playlist") {
-            handle(party, call, hostOnly = true) { _, body ->
+            handle(party, call, context, hostOnly = true) { _, body ->
                 party.loadPlaylist(body.optString("url"), body.optBoolean("shuffle"))
                 null
             }
         }
 
         post("/api/guests/{id}/{action}") {
-            handle(party, call, hostOnly = true) { _, _ ->
+            handle(party, call, context, hostOnly = true) { _, _ ->
                 val id = call.parameters["id"].orEmpty()
                 when (call.parameters["action"]) {
                     "approve" -> party.approveHost(id)
                     "reject" -> party.rejectHost(id)
                     "demote" -> party.demote(id)
                     "kick" -> party.kick(id)
-                    else -> throw PartyException("Nieznana akcja")
+                    else -> throw PartyException(R.string.err_unknown_action)
                 }
                 null
             }
@@ -235,7 +258,7 @@ fun Application.partyModule(party: PartyController, indexHtml: String) {
 
 /** Runs the guest-facing server inside the app. All routing lives in [partyModule]. */
 class PartyServer(
-    context: Context,
+    private val context: Context,
     private val party: PartyController,
     val port: Int = PORT,
 ) {
@@ -256,7 +279,7 @@ class PartyServer(
                             connector { port = this@PartyServer.port; host = "0.0.0.0" }
                             reuseAddress = true
                         },
-                    ) { partyModule(party, indexHtml) }.start(wait = false)
+                    ) { partyModule(party, indexHtml, context) }.start(wait = false)
                     Log.i("PartyQueue", "server listening on :$port")
                     return@thread
                 } catch (e: Exception) {
@@ -274,11 +297,5 @@ class PartyServer(
     companion object {
         const val PORT = 8080
 
-        internal val IDLE_HTML = """<!doctype html><meta charset="utf-8">
-            <meta name="viewport" content="width=device-width,initial-scale=1">
-            <body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-            background:#14151a;color:#9aa0b4;font-family:system-ui,sans-serif;text-align:center">
-            <div style="font-size:min(22px,26vh);color:#eceef4">Party Queue</div>
-            <div style="font-size:min(16px,19vh)">Wczytaj playlistę albo dodaj utwór.</div></body>"""
     }
 }

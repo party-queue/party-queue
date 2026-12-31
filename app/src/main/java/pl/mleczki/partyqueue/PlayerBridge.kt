@@ -118,7 +118,7 @@ class PlayerBridge(private val context: Context, private val runtime: GeckoRunti
                 error: org.mozilla.geckoview.WebRequestError,
             ): GeckoResult<String>? {
                 Log.w(TAG, "page load failed: $uri category=${error.category} code=${error.code}")
-                lastLoadError = "błąd ${error.code}"
+                lastLoadError = error.code.toString()
                 return null
             }
         }
@@ -445,7 +445,7 @@ class PlayerBridge(private val context: Context, private val runtime: GeckoRunti
         main.post { browseSession().loadUri("$url${sep}pqimport=1") }
         try {
             val data = withTimeout(30_000) { wait.await() }
-            if (data.isBlank()) throw PartyException("Nie udało się odczytać playlisty ze strony")
+            if (data.isBlank()) throw PartyException(R.string.err_playlist_parse)
             return data
         } finally {
             pendingImport = null
