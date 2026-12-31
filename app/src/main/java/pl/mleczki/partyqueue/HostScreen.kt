@@ -93,6 +93,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -293,31 +296,6 @@ fun HostApp(app: PartyApp, themeMode: ThemeMode, initialTab: Int = 0, initialPre
             val playerCard: @Composable ColumnScope.() -> Unit = {
                 NowPlaying(state, party, preview) { preview = it }
                 BatteryBanner()
-                AnimatedVisibility(loadProblem != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                    var last by remember { mutableStateOf("") }
-                    loadProblem?.let { last = it }
-                    Text(
-                        last,
-                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.tertiaryContainer).padding(horizontal = 14.dp, vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                AnimatedVisibility(
-                    visible = notice != null,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
-                ) {
-                    var last by remember { mutableStateOf("") }
-                    notice?.let { last = it }
-                    Row(
-                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(last, Modifier.weight(1f), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
-                        TextButton(onClick = { party.dismissNotice() }) { Text("OK") }
-                    }
-                }
             }
             val tabsArea: @Composable ColumnScope.() -> Unit = {
                 AnimatedVisibility(chrome, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
@@ -346,6 +324,34 @@ fun HostApp(app: PartyApp, themeMode: ThemeMode, initialTab: Int = 0, initialPre
                             1 -> ProposalsTab(state, party)
                             2 -> InviteTab(state, party, app.server.port, keepAwake) { app.setKeepAwake(it) }
                             else -> BrowseTab(app, party, chrome, onBrowseScroll)
+                        }
+                    }
+                    // Banners float over the top of the tab content instead of pushing it down and back up.
+                    Column(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
+                        AnimatedVisibility(loadProblem != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                            var last by remember { mutableStateOf("") }
+                            loadProblem?.let { last = it }
+                            Text(
+                                last,
+                                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.tertiaryContainer).padding(horizontal = 14.dp, vertical = 8.dp),
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                        AnimatedVisibility(
+                            visible = notice != null,
+                            enter = expandVertically() + fadeIn(),
+                            exit = shrinkVertically() + fadeOut(),
+                        ) {
+                            var last by remember { mutableStateOf("") }
+                            notice?.let { last = it }
+                            Row(
+                                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(last, Modifier.weight(1f), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
+                                TextButton(onClick = { party.dismissNotice() }) { Text("OK") }
+                            }
                         }
                     }
                 }
@@ -398,7 +404,7 @@ private fun PartyHeader(mode: ThemeMode, playing: Boolean, shown: Boolean, onRev
                 }
                 EqualizerBars(playing, size = 22.dp, brush = Brush.verticalGradient(listOf(Color.White, Color(0xFFFFE3F3))))
                 Spacer(Modifier.width(6.dp))
-                RoundButton(onClick = onToggleTheme, size = 40.dp) {
+                RoundButton(onClick = onToggleTheme, size = 40.dp, description = "Zmień motyw") {
                     when (mode) {
                         ThemeMode.AUTO -> AutoGlyph(Color.White)
                         ThemeMode.LIGHT -> SunGlyph(Color.White)
@@ -431,6 +437,7 @@ private fun PartyTabs(labels: List<String>, badges: List<Int>, selected: Int, on
                     Row(
                         Modifier
                             .weight(1f)
+                            .semantics(mergeDescendants = true) { contentDescription = label; this.selected = on }
                             .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { onSelect(i) }
                             .padding(vertical = 13.dp),
                         horizontalArrangement = Arrangement.Center,
@@ -508,11 +515,11 @@ private fun NowPlaying(state: State<Snapshot>, party: PartyController, preview: 
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Clip,
-                        modifier = Modifier.basicMarquee(iterations = if (rememberReduceMotion()) 0 else Int.MAX_VALUE, initialDelayMillis = 1_500, repeatDelayMillis = 2_000, spacing = MarqueeSpacing(40.dp), velocity = 28.dp),
+                        modifier = Modifier.basicMarquee(iterations = if (rememberReduceMotion()) 0 else Int.MAX_VALUE, initialDelayMillis = 4_000, repeatDelayMillis = 2_000, spacing = MarqueeSpacing(40.dp), velocity = 28.dp),
                     )
                     Text(
                         when {
-                            cur == null -> "Ustaw playlistę w karcie YouTube"
+                            cur == null -> if (s.queue.isEmpty()) "Ustaw playlistę w karcie YouTube" else "W kolejce: ${s.queue.size} · naciśnij play, aby zacząć"
                             s.player.status == "loading" -> "Ładowanie…"
                             s.player.status == "ad" -> "Reklama"
                             else -> cur.addedBy.let { if (cur.source == Source.PLAYLIST) cur.channel else "od: $it" }.ifBlank { "Party Queue" }
@@ -536,18 +543,19 @@ private fun NowPlaying(state: State<Snapshot>, party: PartyController, preview: 
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                RoundButton(onClick = { party.previous() }, size = 42.dp) { SkipGlyph(Color.White, previous = true) }
+                RoundButton(onClick = { party.previous() }, size = 42.dp, enabled = cur != null, description = "Poprzedni utwór") { SkipGlyph(Color.White, previous = true) }
                 Spacer(Modifier.width(10.dp))
                 RoundButton(
                     onClick = { party.togglePlay() },
                     size = 54.dp,
                     background = Brush.linearGradient(listOf(Color.White, Color(0xFFFFE3F3))),
+                    description = if (playing) "Wstrzymaj" else "Odtwórz",
                 ) { if (playing) PauseGlyph(Brand.Violet, 26.dp) else PlayGlyph(Brand.Violet, 26.dp) }
                 Spacer(Modifier.width(10.dp))
-                RoundButton(onClick = { party.skip() }, size = 42.dp) { SkipGlyph(Color.White, previous = false) }
+                RoundButton(onClick = { party.skip() }, size = 42.dp, enabled = cur != null, description = "Następny utwór") { SkipGlyph(Color.White, previous = false) }
                 Spacer(Modifier.weight(1f))
                 // One button, three states: no preview (crossed-out screen), small preview, full screen.
-                RoundButton(onClick = { setPreview(preview.next()) }, size = 42.dp) { ScreenGlyph(Color.White, preview) }
+                RoundButton(onClick = { setPreview(preview.next()) }, size = 42.dp, description = when (preview) { Preview.Hidden -> "Pokaż podgląd filmu"; Preview.Normal -> "Powiększ podgląd filmu"; Preview.Full -> "Ukryj podgląd filmu" }) { ScreenGlyph(Color.White, preview) }
             }
             Spacer(Modifier.height(2.dp))
             VolumeControl()
@@ -582,6 +590,7 @@ private fun VolumeControl() {
         RoundButton(
             onClick = { if (level > 0) { beforeMute = level; set(0) } else set(beforeMute.coerceAtLeast(1)) },
             size = 34.dp,
+            description = if (level > 0) "Wycisz" else "Wyłącz wyciszenie",
         ) { VolumeGlyph(Color.White, level.toFloat() / max) }
         Slider(
             value = level.toFloat(),
@@ -671,7 +680,7 @@ private fun TrackCard(
                         overflow = TextOverflow.Clip,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.basicMarquee(iterations = if (rememberReduceMotion()) 0 else Int.MAX_VALUE, initialDelayMillis = 1_500, repeatDelayMillis = 2_000, spacing = MarqueeSpacing(40.dp), velocity = 28.dp),
+                        modifier = Modifier.basicMarquee(iterations = if (rememberReduceMotion()) 0 else Int.MAX_VALUE, initialDelayMillis = 4_000, repeatDelayMillis = 2_000, spacing = MarqueeSpacing(40.dp), velocity = 28.dp),
                     )
                     Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -976,11 +985,11 @@ private fun ProposalsTab(state: State<Snapshot>, party: PartyController) {
         ) {
             itemsIndexed(proposals, key = { _, p -> p.id }) { _, p ->
                 TrackCard(p.meta.title, "${p.byName} · ${p.meta.channel}", p.meta.videoId, Modifier.animateItem()) {
-                    Box(Modifier.size(40.dp).clip(CircleShape).clickable { party.reject(p.id) }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).semantics { contentDescription = "Odrzuć propozycję: ${p.meta.title}" }.clickable { party.reject(p.id) }, contentAlignment = Alignment.Center) {
                         CloseGlyph(MaterialTheme.colorScheme.error, 20.dp)
                     }
-                    PlaceButton(toEnd = false, chosen = false) { party.approve(p.id, next = true) }
-                    PlaceButton(toEnd = true, chosen = false) { party.approve(p.id, next = false) }
+                    PlaceButton(toEnd = false, chosen = false, description = "Zatwierdź jako następny: ${p.meta.title}") { party.approve(p.id, next = true) }
+                    PlaceButton(toEnd = true, chosen = false, description = "Zatwierdź na koniec kolejki: ${p.meta.title}") { party.approve(p.id, next = false) }
                 }
             }
         }

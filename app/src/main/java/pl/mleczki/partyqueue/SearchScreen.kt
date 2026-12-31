@@ -48,6 +48,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -129,7 +131,7 @@ fun SearchDialog(party: PartyController, onDismiss: () -> Unit) {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onDismiss),
+                        Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onDismiss).semantics { contentDescription = "Zamknij wyszukiwanie" },
                         contentAlignment = Alignment.Center,
                     ) { CloseGlyph(MaterialTheme.colorScheme.onBackground) }
                     OutlinedTextField(
@@ -140,11 +142,18 @@ fun SearchDialog(party: PartyController, onDismiss: () -> Unit) {
                         placeholder = { Text("Tytuł, wykonawca albo link", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium) },
                         leadingIcon = {
                             val canSearch = !busy && query.isNotBlank()
-                            IconButton(onClick = { search() }, enabled = canSearch) {
+                            IconButton(onClick = { search() }, enabled = canSearch, modifier = Modifier.semantics { contentDescription = "Szukaj" }) {
                                 if (busy) {
                                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                                 } else {
                                     SearchGlyph(if (canSearch) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f))
+                                }
+                            }
+                        },
+                        trailingIcon = {
+                            if (query.isNotEmpty()) {
+                                IconButton(onClick = { query = "" }, modifier = Modifier.semantics { contentDescription = "Wyczyść zapytanie" }) {
+                                    CloseGlyph(MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         },
@@ -183,8 +192,8 @@ fun SearchDialog(party: PartyController, onDismiss: () -> Unit) {
                                         fontWeight = if (done != null) FontWeight.Bold else null,
                                     )
                                 }
-                                PlaceButton(toEnd = false, chosen = done == "next") { add(m, next = true) }
-                                PlaceButton(toEnd = true, chosen = done == "end") { add(m, next = false) }
+                                PlaceButton(toEnd = false, chosen = done == "next", description = "Zagraj jako następny: ${m.title}") { add(m, next = true) }
+                                PlaceButton(toEnd = true, chosen = done == "end", description = "Dodaj na koniec kolejki: ${m.title}") { add(m, next = false) }
                             }
                         }
                     }
@@ -206,12 +215,14 @@ fun PlaceLegend(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun PlaceButton(toEnd: Boolean, chosen: Boolean, onClick: () -> Unit) {
+fun PlaceButton(toEnd: Boolean, chosen: Boolean, description: String? = null, onClick: () -> Unit) {
+    val desc = description
     Box(
         Modifier
             .size(46.dp)
             .clip(CircleShape)
             .background(if (chosen) Brand.horizontal() else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
+            .then(if (desc != null) Modifier.semantics { contentDescription = desc } else Modifier)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { QueuePlaceGlyph(if (chosen) Color.White else MaterialTheme.colorScheme.primary, toEnd = toEnd, size = 26.dp) }

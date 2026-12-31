@@ -44,6 +44,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.drawscope.scale as drawScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -163,18 +165,23 @@ fun RoundButton(
     modifier: Modifier = Modifier,
     size: Dp = 44.dp,
     background: Brush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.22f))),
+    description: String? = null,
+    enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.9f else 1f, tween(100), label = "round")
+    val desc = description
     Box(
         modifier
             .size(size)
             .scale(scale)
+            .alpha(if (enabled) 1f else 0.38f)
             .clip(CircleShape)
             .background(background)
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+            .then(if (desc != null) Modifier.semantics { contentDescription = desc } else Modifier)
+            .clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { content() }
 }
